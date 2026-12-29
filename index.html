@@ -94,6 +94,8 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 
 【彈窗與狀態】
 - 遮罩黑 80%＋輕微模糊；最高 90vh
+- 位置：要填寫或選擇的表單一律從底部彈出（不分大小）；只需確認或取消的訊息置中
+- 關閉：表單、清單、設定視窗右上角放 X；確認框不放 X，用下方按鈕
 - 停用：透明度 30%
 - 長文字：標題單行省略，備註可換行
 
@@ -1484,12 +1486,17 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
     </div>
 
     <!-- ==================== MODAL 8b: 工具恢復正常 → 更新最後時間 ==================== -->
-    <div id="tool-recover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
-      <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto bg-[#121926] border border-slate-700 rounded-2xl p-5 space-y-2.5 shadow-2xl">
-        <h2 class="text-base font-bold text-white flex items-center gap-2">
+    <div id="tool-recover-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#121926] border border-slate-700/80 rounded-t-3xl sm:rounded-2xl p-4 space-y-2.5 shadow-2xl">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-white flex items-center gap-2 min-w-0">
             <span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></span>
             <span id="tool-recover-title">工具處理完成</span>
           </h2>
+          <button type="button" data-close-modal="tool-recover-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
         <form id="tool-recover-form" class="space-y-2.5 text-sm">
           <input type="hidden" hidden id="tool-recover-id" />
           <div id="tool-recover-info" class="space-y-2"></div>

@@ -20,10 +20,12 @@ self.addEventListener('fetch', (e) => {
   if (sameOrigin) {
     // 網路優先：有網路拿最新版，失敗才用快取
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' }) // 向伺服器確認是否有新版，不直接用瀏覽器暫存
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match('./index.html')))
@@ -34,8 +36,10 @@ self.addEventListener('fetch', (e) => {
       caches.match(req).then((hit) => {
         const net = fetch(req)
           .then((res) => {
+            if (res.ok || res.type === 'opaque') {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+              caches.open(CACHE).then((c) => c.put(req, copy));
+          }
             return res;
           })
           .catch(() => hit);
