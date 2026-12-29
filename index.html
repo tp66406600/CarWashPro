@@ -96,6 +96,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 遮罩黑 80%＋輕微模糊；最高 90vh
 - 位置：要填寫或選擇的表單一律從底部彈出（不分大小）；只需確認或取消的訊息置中
 - 關閉：表單、清單、設定視窗右上角放 X；確認框不放 X，用下方按鈕
+- 版本：每次改程式更新 APP_VERSION（日期，同日加 .2）；顯示在系統設定底部並寫入備份
 - 停用：透明度 30%
 - 長文字：標題單行省略，備註可換行
 
@@ -1559,6 +1560,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </button>
         </div>
         <div id="garage-modal-body" class="p-4 overflow-y-auto space-y-2.5 text-sm"></div>
+        <p id="app-version" class="px-4 py-2 border-t border-slate-800 text-center text-[11px] text-slate-400"></p>
       </div>
     </div>
   </div>
@@ -4335,9 +4337,14 @@ sel.value = v.id;
         return days >= BACKUP_REMIND_DAYS ? { text: `上次匯出是 ${days} 天前` } : null;
       }
 
+      // 版本號用日期；每次改程式一起更新，同一天多次加 .2、.3
+      const APP_VERSION = '2026.12.29';
+      document.getElementById('app-version').textContent = `版本 ${APP_VERSION}`;
+
       const buildBackupText = () => {
         const payload = {
           version: 'CarWashPro-V5',
+          appVersion: APP_VERSION,
           exportedAt: new Date().toISOString(),
           vehicles: state.vehicles,
           logs: state.logs,
