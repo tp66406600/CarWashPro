@@ -11994,16 +11994,10 @@ setCatIcon(iconKind, newName, carried);
           showToast('已匯出 V5 完整備份檔');
           render();
         });
-        // 分享備份：優先 .json，不支援時改 .txt，再不行就下載
+        // 分享備份：Android Chrome 不允許分享 .json（會被拒絕），所以一律用 .txt（內容相同，可直接匯入）
         document.getElementById('share-json-btn')?.addEventListener('click', async () => {
-          const text = buildBackupText();
-          const file = [
-            ['json', 'application/json'],
-            ['txt', 'text/plain'],
-          ]
-            .map(([ext, type]) => new File([text], backupName(ext), { type }))
-            .find((f) => navigator.canShare?.({ files: [f] }));
-          if (file) {
+          const file = new File([buildBackupText()], backupName('txt'), { type: 'text/plain' });
+          if (navigator.canShare?.({ files: [file] })) {
             try {
               await navigator.share({ files: [file] });
               markBackedUp();
