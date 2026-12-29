@@ -3522,9 +3522,9 @@ sel.value = v.id;
       const WASH_DUR_OPTIONS = [2, 3, 4, 6];
       const WASH_CLOSE_HOUR = 23;
       const WASH_SLOTS = [
-        { key: 'am', label: '早上', icon: '🌅', lo: 5, hi: 10 },
-        { key: 'pm', label: '下午', icon: '☀️', lo: 11, hi: 16 },
-        { key: 'night', label: '晚上', icon: '🌙', lo: 17, hi: 22 },
+        { key: 'am', label: '早上', icon: '\uE000sunrise\uE001', lo: 5, hi: 10 },
+        { key: 'pm', label: '下午', icon: '\uE000sun\uE001', lo: 11, hi: 16 },
+        { key: 'night', label: '晚上', icon: '\uE000moon\uE001', lo: 17, hi: 22 },
       ];
       function getWashDur() {
         const v = Number(state.settings && state.settings.washDur);
@@ -3598,7 +3598,13 @@ sel.value = v.id;
         if (good) return { ok: true, win: { st: good.st, en: good.en, hum: good.hum, wind: good.wind }, note: '' };
         const dry = cands.filter((c) => !c.rainBad);
         let note;
-        if (!dry.length) note = '未來 24 小時可能下雨，藥劑尚未固化';
+        if (!dry.length) {
+          // 附上最早會下雨的時間（可能落在隔天）；沒有單一時段達 30% 時，是累積雨量造成
+          const at = hp.findIndex((p, h) => h >= startMin && h < startMin + 24 && p >= 30);
+          const when = at < 0 ? '' : at < 24 ? `當天 ${fmtHour(at)}` : `隔天 ${fmtHour(at - 24)}`;
+          note = `未來 24 小時可能下雨，藥劑尚未固化`;
+          return { ok: false, win: null, note, rainHint: at < 0 ? '24 小時內累積雨量達 1 mm' : `最早下雨：${when}（${hp[at]}%）` };
+        }
         else if (dry.every((c) => c.humBad)) note = `濕度偏高（約 ${Math.min(...dry.map((c) => c.hum))}%），藥劑不易固化`;
         else if (dry.every((c) => c.humBad || c.windBad)) note = '風大，易沾灰塵';
         else if (tempOk && dry.every((c) => c.humBad || c.windBad || c.uvBad)) note = '日照強烈，藥劑易過快乾而留痕';
@@ -3681,6 +3687,7 @@ sel.value = v.id;
         const cw = bestCoatingWindow(d, next);
         let coatingOk;
         let coatingNote;
+        const coatingRain = cw && !cw.ok && cw.rainHint ? cw.rainHint : '';
         if (cw) {
           coatingOk = cw.ok;
           coatingNote = cw.ok
@@ -3699,7 +3706,7 @@ sel.value = v.id;
             ? '隔天可能下雨，藥劑尚未固化'
             : '溫度偏高或偏低';
         }
-        return { score, level, reasons, coatingOk, coatingNote, win: hr.win, lateToday: hr.avail && !hr.win, covered };
+        return { score, level, reasons, coatingOk, coatingNote, coatingRain, win: hr.win, lateToday: hr.avail && !hr.win, covered };
       }
 
       // 排程日的天氣（預報範圍內才有）與建議改期日
@@ -3727,7 +3734,7 @@ sel.value = v.id;
 
       // 「不建議」標籤用的短原因（完整句子在天氣區塊顯示）
       function coatShort(note) {
-        const map = [['隔天', '隔天有雨'], ['下雨', '有雨'], ['濕度', '濕度高'], ['風大', '風大'], ['日照', '日照強'], ['溫度', '溫度不適'], ['已過', '時段已過']];
+        const map = [['隔天', '隔天有雨'], ['24 小時', '24h 內有雨'], ['下雨', '有雨'], ['濕度', '濕度高'], ['風大', '風大'], ['日照', '日照強'], ['溫度', '溫度不適'], ['已過', '時段已過']];
         return (map.find(([key]) => String(note).includes(key)) || [, '天氣不佳'])[1];
       }
 
@@ -4819,7 +4826,8 @@ sel.value = v.id;
                    ? chip('bg-emerald-500/15 text-emerald-300 border-emerald-400/35', '✅ 適合')
                    : chip('bg-amber-500/20 text-amber-300 border-amber-400/50', `⚠️ 不建議・${coatShort(selA.coatingNote)}`)
                )}
-               ${selA.coatingOk
+               ${selA.coatingRain ? `<p class="text-[11px] text-slate-400 leading-relaxed">${selA.coatingRain}</p>` : ''}
+              ${selA.coatingOk
                   ? `<p class="text-[11px] text-slate-400 leading-relaxed">${selA.coatingNote}</p>`
                   : nextCoat
                   ? `<p class="text-[11px] text-slate-400 leading-relaxed">最近適合：${nextCoat.x.label}（${nextCoat.x.date.slice(5)}）</p>`
