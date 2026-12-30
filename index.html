@@ -76,6 +76,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 
 【圖示】
 - 一律用線條圖示；卡片標題圖示用青綠底方框
+- 子分頁警示徽章：琥珀底＋線條警示圖示（12）＋警示數，0 不顯示；不用 emoji
 
 【確認視窗】
 - 2 個選項左右排，取消在左；3 個以上上下排，取消在最下
@@ -87,6 +88,9 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 使用者輸入的文字，顯示前一律跳脫（escapeHtml）
 - 操作狀態（目前車輛、稀釋計算機設定）不列入備份
 - 刪除一律先確認，寫明刪什麼
+- 範例資料一律標記 isSample；第一次開啟先選載入範例或直接開始，清除範例不動使用者自建資料
+- 重新開始（重置所有資料）：設定最底部紅色鈕，先確認並列筆數、可先匯出備份；全部歸零後回到第一次開啟選擇，舊鍵不刪但以新鍵空資料遮蔽、不復活
+- 定位搜尋：天氣鄉鎮市區用內建清單本機比對（臺／台互通）；路名／地址與場地地址按搜尋才送 OpenStreetMap Nominatim 查座標，不做即時自動完成；未定位時天氣預設苗栗縣竹南鎮並標示「預設」；場地手改地址後舊座標失效
 
 【圖示大小與圓角】
 - 圖示：關閉 ✕ 20；分頁、功能按鈕、新增列 16；一般 14；小字旁 12
@@ -94,9 +98,6 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 
 【彈窗與狀態】
 - 遮罩黑 80%＋輕微模糊；最高 90vh
-- 位置：要填寫或選擇的表單一律從底部彈出（不分大小）；只需確認或取消的訊息置中
-- 關閉：表單、清單、設定視窗右上角放 X；確認框不放 X，用下方按鈕
-- 版本：每次改程式更新 APP_VERSION（日期，同日加 .2）；顯示在系統設定底部並寫入備份
 - 停用：透明度 30%
 - 長文字：標題單行省略，備註可換行
 
@@ -118,7 +119,8 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 
 【表單與排序】
 - 欄位順序：紀錄、排程＝車輛→日期→場地→類型→項目；耗材、工具＝名稱→歸屬→分類
-- 必填：一般欄位用瀏覽器內建提示；特殊條件用錯誤訊息
+- 必填：一般欄位用瀏覽器內建提示；特殊條件用錯誤訊息；標籤提醒用「必填／選填」成對灰標籤（同字級圓角，顏色照語意不另用警示色），全 App 表單一致（新增列不疊標籤）；可收合卡以摘要 chip 表示未選／未填、不疊標籤
+- 紀錄表單：費用與付款卡在工具卡後、洗後天氣前、預設展開（其餘卡預設收合）；儲存確認框上方兩行摘要（車輛・場地／日期・費用）
 - 儲存後：彈窗表單關閉；設定裡的新增列留在原畫面
 - 排序：紀錄新到舊；耗材、工具卡片需處理的在前；紀錄表單耗材本車在前、再列共用
 
@@ -170,6 +172,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 浮層順序：一般彈窗 → 圖示選擇 → 下拉選單 → 確認視窗
 - 自製下拉展開時顯示青綠框（與輸入框一致），收合後消失
 - 場地卡片：「設施」併在資訊框內最下列（左標籤、小標籤靠右，可換行）；備註另外一框
+- 場地餘額警示：從未儲值（無儲值／刷卡紀錄且餘額 0）或無儲值功能不警示、不顯示「餘額充足」；儲值過且約可洗 1 次以下（無刷卡紀錄時餘額低於 $100）才警示，卡片、徽章、篩選計數同一判斷
 
 【待辦】（做完就刪）
 手機實測
@@ -323,7 +326,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </div>
           <div class="min-w-0">
             <h1 class="text-sm font-bold tracking-tight text-white truncate leading-tight">Car Wash Pro</h1>
-            <p class="flex items-center gap-1.5 text-[11px] text-slate-400 font-normal min-w-0"><span class="truncate">智慧洗車日誌</span><span class="text-slate-600 shrink-0">·</span><span id="header-date" class="shrink-0 text-slate-300 font-normal tabular-nums whitespace-nowrap"></span></p>
+            <p class="text-[11px] text-slate-400 font-normal"><span id="header-date" class="text-slate-300 font-normal tabular-nums whitespace-nowrap"></span></p>
           </div>
         </div>
 
@@ -426,17 +429,17 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <!-- 車輛、日期與場地 -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="car" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車車輛</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="car" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車車輛</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <select id="log-vehicle" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none"></select>
             </div>
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車日期</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車日期</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <input id="log-date" type="date" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
             </div>
           </div>
 
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車場地</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車場地</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
             <select id="log-venue" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none"></select>
             <div id="log-venue-hint" class="mt-1.5 text-xs"></div>
           </div>
@@ -479,7 +482,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               <input type="hidden" hidden id="log-type" />
               <button type="button" id="log-quick-add-type-btn" class="w-full mt-2 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">+ 新增類型</button>
               <div id="log-new-type-box" class="hidden mt-2 flex gap-2">
-                <input id="log-new-type-input" type="text" style="font-size:12px" placeholder="新增保養類型（例：精緻打蠟保養）" class="add-input flex-1 min-w-0 rounded-xl bg-[#121926] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+                <input id="log-new-type-input" type="text" style="font-size:12px" placeholder="例：精緻打蠟保養" class="add-input flex-1 min-w-0 rounded-xl bg-[#121926] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
                 <button type="button" id="log-new-type-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
                 <button type="button" id="log-new-type-cancel" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
               </div>
@@ -493,7 +496,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               <div id="log-tasks-container" class="flex flex-wrap gap-1.5"></div>
               <button type="button" id="log-quick-add-task-btn" class="w-full mt-2 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">+ 新增項目</button>
               <div id="log-new-task-box" class="hidden mt-2 flex gap-2">
-                <input id="log-new-task-input" type="text" style="font-size:12px" placeholder="新增施作項目（例：全車去柏油、內裝皮革乳）" class="add-input flex-1 min-w-0 rounded-xl bg-[#121926] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+                <input id="log-new-task-input" type="text" style="font-size:12px" placeholder="例：全車去柏油" class="add-input flex-1 min-w-0 rounded-xl bg-[#121926] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
                 <button type="button" id="log-new-task-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
                 <button type="button" id="log-new-task-cancel" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
               </div>
@@ -684,10 +687,11 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <div class="rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4 space-y-2.5">
             <div class="text-sm font-bold text-white flex items-center gap-2.5"><span class="w-7 h-7 shrink-0 inline-flex items-center justify-center rounded-lg border border-teal-400/40 bg-teal-400/15 text-teal-300"><i data-lucide="search" class="w-3.5 h-3.5"></i></span><span>搜尋地點</span></div>
             <form id="wloc-search-form" class="flex items-center gap-1.5">
-              <input id="wloc-q" type="text" placeholder="輸入鄉鎮市區，例如：頭城" class="flex-1 min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+              <input id="wloc-q" type="text" placeholder="例：頭城、竹南鎮中華路" class="flex-1 min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
               <button type="submit" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">搜尋</button>
             </form>
             <div id="wloc-results" class="space-y-1.5"></div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">鄉鎮市區在本機搜尋；輸入路名／地址時，會把查詢文字送到 OpenStreetMap 查詢座標。</p>
           </div>
           <div class="rounded-2xl bg-[#090d16]/60 border border-slate-800/90 p-4 space-y-2.5">
             <div class="text-sm font-bold text-white flex items-center gap-2.5">
@@ -695,7 +699,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               <span id="wloc-count" class="ml-auto text-[11px] font-bold text-slate-400 tabular-nums"></span>
             </div>
             <div id="wloc-list" class="space-y-1.5"></div>
-            <p class="text-[11px] text-slate-400 leading-relaxed">天氣卡的下拉選單只會列出「定位位置」與您加入的地點，預設使用定位位置；自訂地點最多儲存 10 個。</p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">天氣卡的下拉選單會列出「定位位置」（未定位時為預設地點）與您加入的地點；自訂地點最多儲存 10 個。</p>
           </div>
         </div>
       </div>
@@ -760,7 +764,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               <select id="sched-vehicle" class="w-full h-10 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-slate-200 focus:border-teal-400 focus:outline-none"></select>
             </div>
             <div class="min-w-0">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i><span>日期</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0"></i><span>日期</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <input id="sched-date" type="date" required class="w-full h-10 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
             </div>
           </div>
@@ -772,7 +776,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
 
           <!-- 洗車場地 -->
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span>場地</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0"></i><span>場地</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
             <select id="sched-venue" class="w-full h-10 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none"></select>
             <p id="sched-venue-info" class="hidden mt-1.5 text-[11px] text-slate-400"></p>
           </div>
@@ -887,7 +891,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
         <form id="venue-form" class="p-4 overflow-y-auto space-y-2.5 text-sm">
           <input type="hidden" hidden id="venue-id" />
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>場地名稱</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>場地名稱</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="venue-name" type="text" required placeholder="例：竹南大埔自助洗車場" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
           </div>
 
@@ -959,13 +963,19 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
 
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>地址或 GPS 座標</span></label>
+              <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="navigation" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>地址或 GPS 座標</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
               <button type="button" id="venue-grab-gps-btn" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">
                 <i data-lucide="locate-fixed" class="w-3 h-3"></i>
                 <span>抓取目前 GPS</span>
               </button>
             </div>
-            <input id="venue-location" type="text" placeholder="地址或 24.6869, 120.8726" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            <div class="flex items-center gap-1.5">
+              <input id="venue-location" type="text" placeholder="地址、路名或 24.6869, 120.8726" class="flex-1 min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
+              <button type="button" id="venue-addr-search-btn" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">搜尋地址</button>
+            </div>
+            <div id="venue-addr-results" class="space-y-1.5"></div>
+            <p id="venue-coord-hint" class="text-[11px] text-slate-400 leading-relaxed"></p>
+            <p class="text-[11px] text-slate-400 leading-relaxed">搜尋地址會把輸入的路名／地址送到 OpenStreetMap 查詢座標；也可手動輸入或抓取目前 GPS。手改地址後，舊座標會失效。</p>
           </div>
 
           <div>
@@ -996,7 +1006,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <input type="hidden" hidden id="topup-venue-id" />
           <div id="topup-current-info" class="text-xs text-slate-300 bg-[#090d16] px-3 py-2 rounded-xl border border-slate-800"></div>
           <div class="rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4">
-            <label class="flex items-center gap-1.5 text-xs font-bold text-white mb-1.5"><i data-lucide="banknote" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>本次儲值增加金額 (NT$)</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-white mb-1.5"><i data-lucide="banknote" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>本次儲值增加金額 (NT$)</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="topup-amount" type="number" min="1" step="1" required value="500" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2.5 text-xs text-white font-normal focus:border-teal-400 focus:outline-none" />
             <div class="grid grid-cols-4 gap-2 mt-2.5">
               <button type="button" data-topup-quick="100" class="topup-q-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition bg-[#090d16] border-slate-700/80 text-slate-300">+$100</button>
@@ -1006,7 +1016,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             </div>
           </div>
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>儲值日期（預設今天）</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>儲值日期（預設今天）</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="topup-date" type="date" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
           </div>
           <div id="topup-history" class="hidden rounded-xl bg-[#090d16] border border-slate-800 px-3 py-2 space-y-1"></div>
@@ -1034,7 +1044,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <input type="hidden" hidden id="recipe-from-log" value="0" />
 
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="flask-conical" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>配方名稱</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="flask-conical" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>配方名稱</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="recipe-name" type="text" required placeholder="例：強力預洗複合泡沫 / 兩桶水正洗精" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white" />
           </div>
 
@@ -1204,7 +1214,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </div>
           <input type="hidden" hidden id="supply-id" />
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材名稱</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材名稱</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="supply-name" type="text" required placeholder="例：超細纖維收水大毛巾 / 預洗泡沫精" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
           </div>
           <div>
@@ -1224,7 +1234,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </div>
           <div id="supply-new-cat-box" class="hidden flex gap-1.5 bg-[#090d16] p-2 rounded-xl border border-teal-400/40">
             <button type="button" data-new-icon="" data-for="supply-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700 bg-[#090d16] text-base" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
-<input id="supply-new-cat-input" type="text" placeholder="輸入新耗材分類名稱（例：輪框專用）" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
+<input id="supply-new-cat-input" type="text" placeholder="例：輪框專用" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
             <button type="button" id="supply-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30">+ 新增</button>
             <button type="button" id="supply-new-cat-cancel" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
           </div>
@@ -1271,7 +1281,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>目前庫存</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>目前庫存</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <input id="supply-stock" type="number" min="0" step="any" required value="500" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400" />
             </div>
             <div>
@@ -1288,11 +1298,11 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               </select>
             </div>
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>警戒量</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>警戒量</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <input id="supply-threshold" type="number" min="0" step="any" required value="150" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
             </div>
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單次用量</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單次用量</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
               <input id="supply-default-use" type="number" min="0" step="any" required value="100" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
             </div>
           </div>
@@ -1363,7 +1373,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <input type="hidden" hidden id="restock-id" />
           <div id="restock-current-info" class="space-y-2.5"></div>
           <div class="rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4 space-y-2.5">
-<label class="flex items-center gap-1.5 text-xs font-bold text-white"><i data-lucide="package-plus" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>本次補貨增加數量</span></label>
+<label class="flex items-center gap-1.5 text-xs font-bold text-white"><i data-lucide="package-plus" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>本次補貨增加數量</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="restock-amount" type="number" min="0.001" step="any" required value="500" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400" />
             <div id="restock-quick-btns" class="grid grid-cols-4 gap-2"></div>
           </div>
@@ -1401,7 +1411,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </div>
           <input type="hidden" hidden id="tool-id" />
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="wrench" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>工具名稱</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="wrench" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>工具名稱</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="tool-name" type="text" required placeholder="例：無線暴力吹水機 / 電動PA泡沫噴壺 / 打氣機" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
           </div>
           <div>
@@ -1417,7 +1427,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </div>
           <div id="tool-new-cat-box" class="hidden flex gap-1.5 bg-[#090d16] p-2 rounded-xl border border-teal-400/40">
             <button type="button" data-new-icon="" data-for="tool-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700 bg-[#090d16] text-base" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
-<input id="tool-new-cat-input" type="text" placeholder="輸入新工具分類名稱（例：清潔刷具）" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
+<input id="tool-new-cat-input" type="text" placeholder="例：清潔刷具" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
             <button type="button" id="tool-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30">+ 新增</button>
             <button type="button" id="tool-new-cat-cancel" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
           </div>
@@ -1432,7 +1442,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               </div>
               <div>
                 <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="battery-charging" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單顆電池容量 / 規格</span></label>
-                <input id="tool-battery-cap" type="text" placeholder="例：4000mAh / 21V 5.0Ah" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
+                <input id="tool-battery-cap" type="text" placeholder="例：4000mAh" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
               </div>
             </div>
           </div>
@@ -1459,16 +1469,16 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             <input id="tool-used-count" type="number" min="0" step="1" value="0" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400" />
           </div>
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>建議保養／更換次數（選填，空白＝不設定）</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="calendar-clock" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>建議保養／更換次數（空白＝不設定）</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
             <input id="tool-usage-limit" type="number" min="0" max="9999" step="1" placeholder="例：50" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400" />
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div class="min-w-0">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>購買日期（選填）</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shopping-bag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>購買日期</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
               <input id="tool-buy-date" type="date" class="w-full min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
             </div>
             <div class="min-w-0">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>保固到期日（選填）</span></label>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>保固到期日</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
               <input id="tool-warranty-date" type="date" class="w-full min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-400" />
             </div>
           </div>
@@ -1487,17 +1497,12 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
     </div>
 
     <!-- ==================== MODAL 8b: 工具恢復正常 → 更新最後時間 ==================== -->
-    <div id="tool-recover-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
-      <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#121926] border border-slate-700/80 rounded-t-3xl sm:rounded-2xl p-4 space-y-2.5 shadow-2xl">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-bold text-white flex items-center gap-2 min-w-0">
+    <div id="tool-recover-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+      <div class="w-full max-w-sm max-h-[90vh] overflow-y-auto bg-[#121926] border border-slate-700 rounded-2xl p-5 space-y-2.5 shadow-2xl">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
             <span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="wrench" class="w-3.5 h-3.5"></i></span>
             <span id="tool-recover-title">工具處理完成</span>
           </h2>
-          <button type="button" data-close-modal="tool-recover-modal" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
-            <i data-lucide="x" class="w-5 h-5"></i>
-          </button>
-        </div>
         <form id="tool-recover-form" class="space-y-2.5 text-sm">
           <input type="hidden" hidden id="tool-recover-id" />
           <div id="tool-recover-info" class="space-y-2"></div>
@@ -1523,12 +1528,12 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             </div>
           </div>
           <div>
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span id="tool-fix-date-label">處理日期</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1.5"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span id="tool-fix-date-label">處理日期</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
             <input id="tool-recover-date" type="date" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-purple-400 focus:outline-none" />
             <div class="text-[11px] text-slate-400 mt-1">同時更新最後使用時間</div>
           </div>
           <div id="tool-recover-warranty-wrap" class="hidden">
-            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>新品保固到期日（選填）</span></label>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>新品保固到期日</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
             <input id="tool-recover-warranty" type="date" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
             <div class="text-[11px] text-slate-400 mt-1">購買日期會改成換新日期；此欄留空會清除舊保固</div>
           </div>
@@ -1560,7 +1565,6 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           </button>
         </div>
         <div id="garage-modal-body" class="p-4 overflow-y-auto space-y-2.5 text-sm"></div>
-        <p id="app-version" class="px-4 py-2 border-t border-slate-800 text-center text-[11px] text-slate-400"></p>
       </div>
     </div>
   </div>
@@ -1964,6 +1968,7 @@ ${optCount > 10 ? '<div class="p-2 border-b border-slate-800"><div class="relati
         initial();
         document.addEventListener('DOMContentLoaded', initial);
       })();
+      const APP_VERSION = '2026.12.30.10';
       const STORAGE_KEYS = {
         VEHICLES: 'cwp_v01_vehicles',
         ACTIVE_VEHICLE: 'cwp_v01_active_vehicle',
@@ -1997,6 +2002,39 @@ ${optCount > 10 ? '<div class="p-2 border-b border-slate-800"><div class="relati
         { name: '台南市安平區', lat: 23.0003, lon: 120.1668 },
         { name: '高雄市左營區', lat: 22.6881, lon: 120.2947 },
       ];
+
+      // 台灣鄉鎮市區清單（22 縣市 368 鄉鎮市區）：座標為各鄉鎮市區界線最大區塊的中心點
+      // 來源：內政部鄉鎮市區界線（TWD97 經緯度）經 taiwan-atlas 轉製的 towns-10t.json 計算
+      const TW_TOWNS = [
+        ['基隆市', '中正區,25.1436,121.7763;七堵區,25.1097,121.6836;暖暖區,25.081,121.7447;仁愛區,25.12,121.7434;中山區,25.15,121.7329;安樂區,25.1417,121.7079;信義區,25.1257,121.7728'],
+        ['台北市', '松山區,25.0598,121.5577;信義區,25.0307,121.5716;大安區,25.0269,121.5434;中山區,25.0698,121.5383;中正區,25.0325,121.5198;大同區,25.064,121.5132;萬華區,25.0294,121.4973;文山區,24.9887,121.574;南港區,25.0361,121.6097;內湖區,25.0838,121.5924;士林區,25.1256,121.5509;北投區,25.1482,121.5178'],
+        ['新北市', '板橋區,25.0117,121.4577;三重區,25.0631,121.4872;中和區,24.991,121.4942;永和區,25.0082,121.5168;新莊區,25.0359,121.4368;新店區,24.9305,121.5316;樹林區,24.9799,121.4011;鶯歌區,24.9567,121.3466;三峽區,24.8822,121.4163;淡水區,25.1895,121.4634;汐止區,25.0734,121.6547;瑞芳區,25.0985,121.8236;土城區,24.9644,121.4457;蘆洲區,25.0894,121.4713;五股區,25.0963,121.4332;泰山區,25.0556,121.4163;林口區,25.1004,121.3525;深坑區,24.9977,121.62;石碇區,24.9473,121.6472;坪林區,24.9111,121.7242;三芝區,25.2321,121.5148;石門區,25.2656,121.5693;八里區,25.1382,121.4129;平溪區,25.0262,121.7579;雙溪區,24.9969,121.8328;貢寮區,25.0257,121.9191;金山區,25.2176,121.6056;萬里區,25.176,121.6444;烏來區,24.7883,121.5415'],
+        ['桃園市', '桃園區,25.0005,121.2997;中壢區,24.98,121.2147;大溪區,24.868,121.2963;楊梅區,24.9183,121.1292;蘆竹區,25.061,121.2831;大園區,25.0651,121.2112;龜山區,25.0243,121.3569;八德區,24.9497,121.2913;龍潭區,24.8508,121.2118;平鎮區,24.9213,121.214;新屋區,24.9727,121.0662;觀音區,25.0275,121.1142;復興區,24.7296,121.3755'],
+        ['新竹市', '東區,24.7904,120.9926;北區,24.8256,120.9462;香山區,24.7715,120.9225'],
+        ['新竹縣', '竹北市,24.8385,120.9941;竹東鎮,24.7309,121.0753;新埔鎮,24.8414,121.094;關西鎮,24.7852,121.1866;湖口鄉,24.8858,121.0517;新豐鄉,24.9075,120.9947;芎林鄉,24.7658,121.1046;橫山鄉,24.7079,121.147;北埔鄉,24.6722,121.0643;寶山鄉,24.737,120.9992;峨眉鄉,24.6782,121.0111;尖石鄉,24.595,121.2819;五峰鄉,24.5782,121.139'],
+        ['苗栗縣', '苗栗市,24.5639,120.8112;苑裡鎮,24.4115,120.6879;通霄鎮,24.4861,120.7137;竹南鎮,24.6992,120.876;頭份市,24.6764,120.919;後龍鎮,24.6172,120.779;卓蘭鎮,24.3254,120.8561;大湖鄉,24.3938,120.8631;公館鄉,24.5026,120.8506;銅鑼鄉,24.456,120.7992;南庄鄉,24.5662,121.0175;頭屋鄉,24.5736,120.8827;三義鄉,24.3809,120.7702;西湖鄉,24.5416,120.7614;造橋鄉,24.6249,120.8695;三灣鄉,24.6361,120.9526;獅潭鄉,24.5199,120.9207;泰安鄉,24.4193,121.0683'],
+        ['台中市', '中區,24.1417,120.6806;東區,24.1373,120.6971;南區,24.1212,120.6645;西區,24.1439,120.6647;北區,24.1588,120.6806;西屯區,24.1831,120.6267;南屯區,24.1416,120.6179;北屯區,24.1841,120.7361;豐原區,24.2501,120.7376;東勢區,24.2497,120.8401;大甲區,24.3781,120.636;清水區,24.2937,120.5772;沙鹿區,24.2343,120.5838;梧棲區,24.2499,120.5235;后里區,24.3097,120.7146;神岡區,24.2658,120.6734;潭子區,24.2119,120.7111;大雅區,24.227,120.6412;新社區,24.1778,120.8313;石岡區,24.265,120.7904;外埔區,24.3356,120.665;大安區,24.3646,120.5901;烏日區,24.084,120.6293;大肚區,24.1448,120.5543;龍井區,24.2019,120.5243;霧峰區,24.0435,120.7201;太平區,24.1149,120.7734;大里區,24.096,120.6927;和平區,24.276,121.1407'],
+        ['彰化縣', '彰化市,24.0754,120.5694;鹿港鎮,24.0841,120.4264;和美鎮,24.1138,120.5112;線西鄉,24.1377,120.442;伸港鄉,24.1706,120.474;福興鄉,24.033,120.4228;秀水鄉,24.0326,120.5041;花壇鄉,24.0302,120.5598;芬園鄉,24.0064,120.6295;員林市,23.9566,120.5931;溪湖鎮,23.9518,120.4832;田中鎮,23.8574,120.5903;大村鄉,23.9922,120.5586;埔鹽鄉,23.9921,120.4594;埔心鄉,23.9529,120.5343;永靖鄉,23.9215,120.5416;社頭鄉,23.9055,120.6022;二水鄉,23.8093,120.6286;北斗鎮,23.8677,120.5331;二林鎮,23.9163,120.4042;田尾鄉,23.9007,120.5223;埤頭鄉,23.8824,120.4676;芳苑鄉,23.9579,120.3408;大城鄉,23.8594,120.2953;竹塘鄉,23.8507,120.4137;溪州鄉,23.8273,120.5225'],
+        ['南投縣', '南投市,23.9218,120.6788;埔里鎮,23.979,120.9626;草屯鎮,23.9834,120.7321;竹山鎮,23.6982,120.7101;集集鎮,23.8371,120.7853;名間鄉,23.8512,120.6774;鹿谷鄉,23.7379,120.7815;中寮鄉,23.906,120.786;魚池鄉,23.8761,120.9257;國姓鄉,24.0313,120.8675;水里鄉,23.7963,120.8623;信義鄉,23.6556,121.0214;仁愛鄉,24.0287,121.1445'],
+        ['雲林縣', '斗六市,23.7066,120.5601;斗南鎮,23.6708,120.4826;虎尾鎮,23.7167,120.4293;西螺鎮,23.7795,120.4581;土庫鎮,23.6912,120.3647;北港鎮,23.5923,120.294;古坑鄉,23.6256,120.6117;大埤鄉,23.6457,120.4256;莿桐鄉,23.7698,120.529;林內鄉,23.7559,120.6155;二崙鄉,23.7927,120.3965;崙背鄉,23.7786,120.334;麥寮鄉,23.7914,120.238;東勢鄉,23.6962,120.2564;褒忠鄉,23.7162,120.3116;臺西鄉,23.7167,120.1998;元長鄉,23.6425,120.3279;四湖鄉,23.6463,120.1938;口湖鄉,23.5735,120.1713;水林鄉,23.5617,120.2353'],
+        ['嘉義市', '東區,23.4815,120.471;西區,23.4796,120.4249'],
+        ['嘉義縣', '太保市,23.473,120.3439;朴子市,23.4461,120.2538;布袋鎮,23.3751,120.1763;大林鎮,23.599,120.4808;民雄鄉,23.5427,120.4443;溪口鄉,23.5936,120.401;新港鄉,23.5459,120.3483;六腳鄉,23.5103,120.2715;東石鄉,23.469,120.174;義竹鄉,23.3458,120.2239;鹿草鄉,23.4082,120.3046;水上鄉,23.4292,120.4147;中埔鄉,23.4042,120.5365;竹崎鄉,23.5038,120.5966;梅山鄉,23.5554,120.6388;番路鄉,23.4278,120.6075;大埔鄉,23.2886,120.5897;阿里山鄉,23.4409,120.7596'],
+        ['台南市', '新營區,23.3017,120.2954;鹽水區,23.2981,120.2483;白河區,23.3514,120.4579;柳營區,23.269,120.355;後壁區,23.3621,120.3485;東山區,23.2784,120.4442;麻豆區,23.1826,120.2413;下營區,23.2312,120.2648;六甲區,23.2274,120.38;官田區,23.1911,120.348;大內區,23.1449,120.3988;佳里區,23.1671,120.1786;學甲區,23.2523,120.1842;西港區,23.125,120.2002;七股區,23.1231,120.0992;將軍區,23.2086,120.127;北門區,23.2786,120.1256;新化區,23.034,120.3358;善化區,23.1404,120.2988;新市區,23.0833,120.2924;安定區,23.0998,120.2296;山上區,23.097,120.371;玉井區,23.1149,120.461;楠西區,23.179,120.517;南化區,23.1152,120.5442;左鎮區,23.0262,120.4124;仁德區,22.9414,120.2419;歸仁區,22.9469,120.2931;關廟區,22.9559,120.3343;龍崎區,22.9549,120.387;永康區,23.0274,120.2543;東區,22.9819,120.2282;南區,22.9557,120.1899;北區,23.0101,120.2059;安南區,23.0488,120.1526;安平區,22.9898,120.1642;中西區,22.9953,120.1935'],
+        ['高雄市', '鹽埕區,22.6239,120.2844;鼓山區,22.6481,120.2741;左營區,22.685,120.292;楠梓區,22.7208,120.3003;三民區,22.6499,120.3179;新興區,22.63,120.3067;前金區,22.6271,120.2945;苓雅區,22.6234,120.3201;前鎮區,22.5924,120.3125;旗津區,22.5829,120.2891;小港區,22.5482,120.3526;鳳山區,22.6139,120.3555;林園區,22.5052,120.3982;大寮區,22.5929,120.4111;大樹區,22.7111,120.4254;大社區,22.7399,120.3708;仁武區,22.7013,120.3605;鳥松區,22.6626,120.3728;岡山區,22.8052,120.2979;橋頭區,22.7526,120.3006;燕巢區,22.7878,120.3708;田寮區,22.864,120.3959;阿蓮區,22.8703,120.3211;路竹區,22.8573,120.266;湖內區,22.8933,120.2259;茄萣區,22.8822,120.1979;永安區,22.8219,120.2257;彌陀區,22.7795,120.2394;梓官區,22.7482,120.2593;旗山區,22.8651,120.4754;美濃區,22.9002,120.5635;六龜區,23.0089,120.6579;甲仙區,23.1167,120.6233;杉林區,22.9971,120.5622;內門區,22.9566,120.4718;茂林區,22.92,120.7524;桃源區,23.2252,120.8525;那瑪夏區,23.2634,120.7211'],
+        ['屏東縣', '屏東市,22.6648,120.48;潮州鎮,22.5365,120.5568;東港鎮,22.4614,120.4737;恆春鎮,21.9846,120.7637;萬丹鄉,22.5882,120.477;長治鄉,22.6947,120.556;麟洛鄉,22.6489,120.53;九如鄉,22.7318,120.4845;里港鄉,22.7986,120.5061;鹽埔鄉,22.7426,120.5694;高樹鄉,22.81,120.6018;萬巒鄉,22.5825,120.6019;內埔鄉,22.6513,120.5888;竹田鄉,22.5897,120.5279;新埤鄉,22.4869,120.5846;枋寮鄉,22.4028,120.5968;新園鄉,22.5161,120.4497;崁頂鄉,22.5154,120.5007;林邊鄉,22.4401,120.5113;南州鄉,22.4799,120.518;佳冬鄉,22.4291,120.5469;琉球鄉,22.3402,120.3711;車城鄉,22.0794,120.7426;滿州鄉,22.0493,120.844;枋山鄉,22.267,120.6579;三地門鄉,22.798,120.6865;霧臺鄉,22.76,120.8008;瑪家鄉,22.6712,120.6799;泰武鄉,22.6042,120.6918;來義鄉,22.5017,120.6857;春日鄉,22.4041,120.6976;獅子鄉,22.2609,120.7357;牡丹鄉,22.1555,120.8175'],
+        ['宜蘭縣', '宜蘭市,24.7503,121.757;羅東鎮,24.6789,121.7702;蘇澳鎮,24.5565,121.8363;頭城鎮,24.9026,121.8431;礁溪鄉,24.8115,121.7347;壯圍鄉,24.7519,121.8018;員山鄉,24.7421,121.6612;冬山鄉,24.6422,121.7603;五結鄉,24.6891,121.8061;三星鄉,24.6678,121.6643;大同鄉,24.5449,121.5153;南澳鄉,24.4413,121.666'],
+        ['花蓮縣', '花蓮市,23.9963,121.6087;鳳林鎮,23.7429,121.4685;玉里鎮,23.3717,121.3608;新城鄉,24.0562,121.6141;吉安鄉,23.9555,121.5648;壽豐鄉,23.8449,121.5345;光復鄉,23.6465,121.4353;豐濱鄉,23.5855,121.4947;瑞穗鄉,23.5157,121.4074;富里鄉,23.1968,121.2981;秀林鄉,24.1238,121.481;萬榮鄉,23.7264,121.3186;卓溪鄉,23.3903,121.18'],
+        ['台東縣', '臺東市,22.7517,121.1105;成功鎮,23.1264,121.3541;關山鎮,23.0378,121.1765;卑南鄉,22.765,121.0016;鹿野鄉,22.9519,121.1571;池上鄉,23.0926,121.2185;東河鄉,22.9798,121.2518;長濱鄉,23.3345,121.4264;太麻里鄉,22.5914,120.98;大武鄉,22.3829,120.8982;綠島鄉,22.6597,121.4904;海端鄉,23.1149,121.0176;延平鄉,22.9035,120.9835;金峰鄉,22.5817,120.8571;達仁鄉,22.3846,120.8353;蘭嶼鄉,22.0472,121.5504'],
+        ['澎湖縣', '馬公市,23.5494,119.5904;湖西鄉,23.578,119.6449;白沙鄉,23.6527,119.5883;西嶼鄉,23.6059,119.5092;望安鄉,23.3723,119.5009;七美鄉,23.2083,119.4295'],
+        ['金門縣', '金城鎮,24.4129,118.3134;金沙鎮,24.488,118.4204;金湖鎮,24.4433,118.4169;金寧鄉,24.4572,118.328;烈嶼鄉,24.433,118.2413;烏坵鄉,24.9922,119.4512'],
+        ['連江縣', '南竿鄉,26.1554,119.9344;北竿鄉,26.2205,119.9882;莒光鄉,25.9608,119.975;東引鄉,26.3696,120.4903'],
+      ];
+      const TW_PLACES = TW_TOWNS.flatMap(([county, s]) =>
+        s.split(';').map((p) => {
+          const [town, lat, lon] = p.split(',');
+          return { name: county + town, county, town, lat: Number(lat), lon: Number(lon) };
+        })
+      );
 
       const VEHICLE_COLORS = [
         { name: '冰川銀藍', hex: '#38bdf8' },
@@ -2504,8 +2542,8 @@ function evaluateReusableLifecycle(sup) {
       // ==================== 預設示範資料 ====================
       function getDefaultVehicles() {
         return [
-          { id: 'veh-1', plate: 'ABC-8888', model: 'Corolla Cross GR Sport', color: '#38bdf8' },
-          { id: 'veh-2', plate: 'XYZ-1234', model: 'Toyota Vios', color: '#2dd4bf' },
+          { id: 'veh-1', plate: 'ABC-8888', model: 'Corolla Cross GR Sport', color: '#38bdf8', isSample: true },
+          { id: 'veh-2', plate: 'XYZ-1234', model: 'Toyota Vios', color: '#2dd4bf', isSample: true },
         ];
       }
 
@@ -2551,6 +2589,7 @@ function evaluateReusableLifecycle(sup) {
         return [
           {
             id: 'ven-1',
+            isSample: true,
             name: '竹南大埔自助洗車場',
             hasQuickConnect: true,
             hasTopUp: true,
@@ -2561,6 +2600,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'ven-2',
+            isSample: true,
             name: '頭份中央路投幣洗車',
             hasQuickConnect: false,
             hasTopUp: true,
@@ -2571,6 +2611,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'ven-3',
+            isSample: true,
             name: '住家車庫微水維護區',
             hasQuickConnect: false,
             hasTopUp: false,
@@ -2586,6 +2627,7 @@ function evaluateReusableLifecycle(sup) {
         return [
           {
             id: 'rec-1',
+            isSample: true,
             name: 'PA壺高濃度預洗泡沫',
             kind: 'single',
             chemicalName: '中性預洗泡沫精',
@@ -2596,6 +2638,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'rec-2',
+            isSample: true,
             name: '重垢強力複合預洗劑',
             kind: 'compound',
             ingredients: [
@@ -2607,6 +2650,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'rec-3',
+            isSample: true,
             name: '兩桶水正洗洗車精',
             kind: 'single',
             chemicalName: '高潤滑正洗洗車精',
@@ -2622,6 +2666,7 @@ function evaluateReusableLifecycle(sup) {
         return [
           {
             id: 'sup-towel-age-expired',
+            isSample: true,
             name: '超細纖維收水大毛巾（主漆面）',
             category: '擦拭布巾',
             vehicleId: 'shared',
@@ -2639,6 +2684,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'sup-towel-count-expired',
+            isSample: true,
             name: '下擺門邊專用擦拭布',
             category: '擦拭布巾',
             vehicleId: 'veh-1',
@@ -2656,6 +2702,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'sup-1',
+            isSample: true,
             name: '中性預洗泡沫精',
             category: '藥水清潔',
             vehicleId: 'shared',
@@ -2668,6 +2715,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'sup-2',
+            isSample: true,
             name: 'GR 專用陶瓷封體維護劑',
             category: '鍍膜維護',
             vehicleId: 'veh-1',
@@ -2680,6 +2728,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'sup-apc',
+            isSample: true,
             name: '萬用清潔劑 (APC)',
             category: '藥水清潔',
             vehicleId: 'shared',
@@ -2710,6 +2759,7 @@ function evaluateReusableLifecycle(sup) {
         return [
           {
             id: 'tool-1',
+            isSample: true,
             isElectric: true,
             vehicleId: 'shared',
             name: '無線暴力渦輪吹水機',
@@ -2721,6 +2771,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'tool-2',
+            isSample: true,
             isElectric: true,
             vehicleId: 'shared',
             name: '2L 鋰電氣壓泡沫噴壺',
@@ -2732,6 +2783,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'tool-3',
+            isSample: true,
             isElectric: true,
             vehicleId: 'shared',
             name: '無線數位胎壓打氣機',
@@ -2748,6 +2800,7 @@ function evaluateReusableLifecycle(sup) {
         return [
           {
             id: 'log-1',
+            isSample: true,
             vehicleId: 'veh-1',
             date: offsetDateStr(-5),
             type: '日常泡沫洗車',
@@ -2768,6 +2821,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'log-2',
+            isSample: true,
             vehicleId: 'veh-2',
             date: offsetDateStr(-12),
             type: '日常泡沫洗車',
@@ -2787,6 +2841,7 @@ function evaluateReusableLifecycle(sup) {
           },
           {
             id: 'log-3',
+            isSample: true,
             vehicleId: 'veh-1',
             date: offsetDateStr(-42),
             type: '深度大保養',
@@ -2812,6 +2867,7 @@ function evaluateReusableLifecycle(sup) {
           vehicleId: 'veh-1',
           venueId: 'ven-1',
           id: 'sch-default',
+          isSample: true,
           note: 'PA壺預洗＋補陶瓷維護劑（記得更換已到期的纖維布）',
           checklist: { potion: false, battery: false, supplies: false },
         };
@@ -2880,13 +2936,14 @@ function evaluateReusableLifecycle(sup) {
       const isFirstRun = !readRaw(STORAGE_KEYS.VEHICLES);
       let state = {
         activeTab: 'dashboard',
-        vehicles: loadState(STORAGE_KEYS.VEHICLES, getDefaultVehicles()),
+        // 第一次開啟先不塞範例，等使用者在選擇彈窗決定（見 applyFirstRunChoice）
+        vehicles: isFirstRun ? [] : loadState(STORAGE_KEYS.VEHICLES, getDefaultVehicles()),
         activeVehicleId: loadState(STORAGE_KEYS.ACTIVE_VEHICLE, 'all'),
-        logs: loadState(STORAGE_KEYS.LOGS, getDefaultLogs()),
-        venues: loadState(STORAGE_KEYS.VENUES, getDefaultVenues()),
-        recipes: loadState(STORAGE_KEYS.RECIPES, getDefaultRecipes()),
-        supplies: loadState(STORAGE_KEYS.SUPPLIES, getDefaultSupplies()),
-        tools: loadState(STORAGE_KEYS.TOOLS, getDefaultTools()).map(normalizeTool),
+        logs: isFirstRun ? [] : loadState(STORAGE_KEYS.LOGS, getDefaultLogs()),
+        venues: isFirstRun ? [] : loadState(STORAGE_KEYS.VENUES, getDefaultVenues()),
+        recipes: isFirstRun ? [] : loadState(STORAGE_KEYS.RECIPES, getDefaultRecipes()),
+        supplies: isFirstRun ? [] : loadState(STORAGE_KEYS.SUPPLIES, getDefaultSupplies()),
+        tools: (isFirstRun ? [] : loadState(STORAGE_KEYS.TOOLS, getDefaultTools())).map(normalizeTool),
         categories: loadState(STORAGE_KEYS.CATEGORIES, getDefaultCategories()),
         toolCategories: loadState(STORAGE_KEYS.TOOL_CATEGORIES, getDefaultToolCategories()),
         washTypes: loadState(STORAGE_KEYS.WASH_TYPES, getDefaultWashTypes()),
@@ -2895,7 +2952,7 @@ function evaluateReusableLifecycle(sup) {
         careAreas: (() => { const a = loadState(STORAGE_KEYS.CARE_AREAS, null); return Array.isArray(a) && a.length ? a : ['車身漆面', '塑料外飾', '玻璃', '輪框', '大燈', '內裝皮革／織物']; })(),
         nextTags: (() => { const a = loadState(STORAGE_KEYS.NEXT_TAGS, null); return Array.isArray(a) ? a : ['輪框', '玻璃水痕', '底盤', '門縫', '車頂', '內裝']; })(),
         venueFacilities: loadState(STORAGE_KEYS.VENUE_FACILITIES, getDefaultVenueFacilities()),
-        schedules: normalizeSchedules(loadState(STORAGE_KEYS.SCHEDULE, isFirstRun ? [getDefaultSchedule()] : [])),
+        schedules: isFirstRun ? [] : normalizeSchedules(loadState(STORAGE_KEYS.SCHEDULE, [])),
         settings: loadState(STORAGE_KEYS.SETTINGS, getDefaultSettings()),
         calc: loadState(STORAGE_KEYS.CALC, { volume: 1000, ratio: 9, mode: 'total', chemicalName: '中性預洗泡沫精' }),
         supplySubTab: 'consumables',
@@ -2971,7 +3028,7 @@ function evaluateReusableLifecycle(sup) {
       }
       migrateToolUsage();
 
-      if (isFirstRun) {
+      function saveAllState() {
         Object.entries({
           [STORAGE_KEYS.VEHICLES]: state.vehicles,
           [STORAGE_KEYS.ACTIVE_VEHICLE]: state.activeVehicleId,
@@ -2992,6 +3049,291 @@ function evaluateReusableLifecycle(sup) {
           [STORAGE_KEYS.SETTINGS]: state.settings,
         }).forEach(([k, v]) => saveState(k, v));
       }
+
+      // ==================== 範例資料（isSample） ====================
+      // 舊版 seed 實體的保守辨識：id 與名稱／車牌必須與原始範例完全一致才補標，
+      // 使用者改過名稱或車牌的資料不會被誤判為範例。
+      const SAMPLE_SIGNATURES = {
+        vehicles: { 'veh-1': 'ABC-8888', 'veh-2': 'XYZ-1234' },
+        venues: { 'ven-1': '竹南大埔自助洗車場', 'ven-2': '頭份中央路投幣洗車', 'ven-3': '住家車庫微水維護區' },
+        recipes: { 'rec-1': 'PA壺高濃度預洗泡沫', 'rec-2': '重垢強力複合預洗劑', 'rec-3': '兩桶水正洗洗車精' },
+        supplies: {
+          'sup-towel-age-expired': '超細纖維收水大毛巾（主漆面）',
+          'sup-towel-count-expired': '下擺門邊專用擦拭布',
+          'sup-1': '中性預洗泡沫精',
+          'sup-2': 'GR 專用陶瓷封體維護劑',
+          'sup-apc': '萬用清潔劑 (APC)',
+        },
+        tools: { 'tool-1': '無線暴力渦輪吹水機', 'tool-2': '2L 鋰電氣壓泡沫噴壺', 'tool-3': '無線數位胎壓打氣機' },
+      };
+      const SAMPLE_LOG_SIGNATURES = {
+        'log-1': { vehicleId: 'veh-1', venueId: 'ven-1', type: '日常泡沫洗車', cost: 120 },
+        'log-2': { vehicleId: 'veh-2', venueId: 'ven-2', type: '日常泡沫洗車', cost: 100 },
+        'log-3': { vehicleId: 'veh-1', venueId: 'ven-1', type: '深度大保養', cost: 300 },
+      };
+      const SAMPLE_COLLECTIONS = ['vehicles', 'venues', 'recipes', 'supplies', 'tools', 'logs', 'schedules'];
+
+      // 補標舊資料的範例實體；回傳是否有變更（呼叫端決定是否存檔）
+      function migrateSampleFlags() {
+        let changed = false;
+        const mark = (item) => {
+          if (item && item.isSample !== true) { item.isSample = true; changed = true; }
+        };
+        Object.entries(SAMPLE_SIGNATURES).forEach(([coll, sig]) => {
+          (state[coll] || []).forEach((item) => {
+            const name = coll === 'vehicles' ? item.plate : item.name;
+            if (sig[item.id] && sig[item.id] === name) mark(item);
+          });
+        });
+        (state.logs || []).forEach((l) => {
+          const sig = SAMPLE_LOG_SIGNATURES[l.id];
+          if (sig && l.vehicleId === sig.vehicleId && l.venueId === sig.venueId && l.type === sig.type && Number(l.cost) === sig.cost) mark(l);
+        });
+        (state.schedules || []).forEach((sc) => {
+          if (sc.id === 'sch-default' && sc.vehicleId === 'veh-1' && sc.venueId === 'ven-1') mark(sc);
+        });
+        return changed;
+      }
+
+      function hasSampleData() {
+        return SAMPLE_COLLECTIONS.some((coll) => (state[coll] || []).some((x) => x && x.isSample === true));
+      }
+
+      function sampleBannerHtml() {
+        if (!hasSampleData()) return '';
+        return `<div class="rounded-2xl bg-amber-500/10 border border-amber-400/35 p-4 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 text-xs text-amber-200 leading-relaxed">
+              <span class="font-bold">目前含範例資料</span><br />
+              <span class="text-[11px] text-amber-200/80">先看看功能，準備好再清除，只保留你自己建立的資料</span>
+            </div>
+            <button type="button" id="clear-sample-btn" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/40 hover:bg-rose-500/25 transition">清除範例</button>
+          </div>`;
+      }
+
+      function sampleSettingsHtml() {
+        if (!hasSampleData()) return '';
+        return `<div class="flex items-center justify-between gap-2.5 rounded-xl bg-amber-500/10 border border-amber-400/35 px-3 py-2">
+            <span class="min-w-0 text-xs text-amber-200">目前含範例資料</span>
+            <button type="button" id="clear-sample-settings-btn" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/40 hover:bg-rose-500/25 transition">清除範例</button>
+          </div>`;
+      }
+
+      // 只刪 isSample 實體；使用者紀錄引用範例場地／配方／車輛時，紀錄保留，
+      // 用既有的 deleted* 名稱快照顯示「名稱（已刪除）」，統計不中斷。
+      // 耗材／工具引用已存名稱快照（consumed.name、toolsUsed.name），不需處理。
+      function performClearSample() {
+        const sampleIds = {};
+        SAMPLE_COLLECTIONS.forEach((coll) => {
+          sampleIds[coll] = new Set((state[coll] || []).filter((x) => x && x.isSample === true).map((x) => x.id));
+        });
+        const snap = (key, id, val) => {
+          state.settings[key] = { ...(state.settings[key] || {}), [id]: val };
+        };
+        (state.vehicles || []).filter((v) => sampleIds.vehicles.has(v.id)).forEach((v) => {
+          const referenced =
+            (state.logs || []).some((l) => !sampleIds.logs.has(l.id) && l.vehicleId === v.id) ||
+            (state.schedules || []).some((sc) => !sampleIds.schedules.has(sc.id) && sc.vehicleId === v.id);
+          if (referenced) snap('deletedVehicles', v.id, { plate: v.plate, model: v.model, color: v.color });
+        });
+        (state.venues || []).filter((v) => sampleIds.venues.has(v.id)).forEach((v) => {
+          const referenced = (state.logs || []).some((l) => !sampleIds.logs.has(l.id) && l.venueId === v.id);
+          if (referenced) snap('deletedVenues', v.id, { name: v.name, hasQuickConnect: Boolean(v.hasQuickConnect) });
+        });
+        (state.recipes || []).filter((r) => sampleIds.recipes.has(r.id)).forEach((r) => {
+          const referenced = (state.logs || []).some((l) => !sampleIds.logs.has(l.id) && (l.recipeIds || []).includes(r.id));
+          if (referenced) snap('deletedRecipes', r.id, { name: r.name });
+        });
+        // 使用者耗材／工具若歸屬範例車，改為全車共用，避免歸屬懸空
+        [...(state.supplies || []), ...(state.tools || [])].forEach((x) => {
+          if (!x.isSample && sampleIds.vehicles.has(x.vehicleId)) x.vehicleId = 'shared';
+          if (x.usageByVehicle) sampleIds.vehicles.forEach((id) => delete x.usageByVehicle[id]);
+        });
+        // 個別車輛週期設定若屬於範例車，一併移除
+        ['washCycles', 'careCycles'].forEach((key) => {
+          const obj = state.settings[key];
+          if (!obj) return;
+          Object.keys(obj).forEach((k) => {
+            if ([...sampleIds.vehicles].some((id) => k === id || k.startsWith(id + '|') || k.startsWith(id + '#'))) delete obj[k];
+          });
+        });
+        const removed = {};
+        SAMPLE_COLLECTIONS.forEach((coll) => {
+          removed[coll] = sampleIds[coll].size;
+          state[coll] = (state[coll] || []).filter((x) => !(x && x.isSample === true));
+        });
+        if (state.activeVehicleId !== 'all' && !state.vehicles.some((v) => v.id === state.activeVehicleId)) {
+          state.activeVehicleId = state.vehicles[0]?.id || 'all';
+        }
+        return removed;
+      }
+
+      async function clearSampleData(fromSettings = false) {
+        if (!hasSampleData()) return;
+        const ok = await appAsk({
+          title: '🗑 清除範例資料？',
+          note: '只刪除範例車輛、場地、配方、耗材、工具、紀錄與排程，你自己建立的資料不會受影響。引用範例場地的紀錄會保留並標示場地已刪除。',
+          ok: '清除範例',
+          tone: 'rose',
+        });
+        if (!ok) return;
+        performClearSample();
+        saveAllState();
+        showToast('已清除範例資料');
+        if (fromSettings) openGarageModal();
+        render();
+      }
+
+      // 第一次開啟的選擇：載入範例（全部標記 isSample）或直接開始（空資料＋系統預設）
+      function applyFirstRunChoice(useSample) {
+        delete state.settings.pendingFirstRunChoice; // 重置後待選擇標記：選完就清掉
+        if (useSample) {
+          state.vehicles = getDefaultVehicles();
+          state.logs = getDefaultLogs();
+          state.venues = getDefaultVenues();
+          state.recipes = getDefaultRecipes();
+          state.supplies = getDefaultSupplies();
+          state.tools = getDefaultTools().map(normalizeTool);
+          state.schedules = [getDefaultSchedule()];
+          syncToolCategories();
+        }
+        state.activeVehicleId = 'all';
+        saveAllState();
+        render();
+        if (!useSample) openGarageModal(); // 引導先新增車輛（設定頁第一區就是車輛）
+      }
+
+      async function promptFirstRunChoice() {
+        const r = await appDialog({
+          title: '🚘 歡迎使用 Car Wash Pro',
+          message: '要先載入範例資料看看功能，還是直接開始記錄自己的洗車？\n範例之後隨時可以一鍵清除，不會影響你自己建立的資料。',
+          actions: [{ key: 'sample', text: '載入範例看看', tone: 'purple' }],
+          cancel: '直接開始',
+        });
+        applyFirstRunChoice(r === 'sample');
+      }
+
+      // 新增紀錄的場地預設：不預選範例場地，優先使用者自建場地，沒有就留空
+      function pickDefaultVenueId(candidateId) {
+        const cand = candidateId ? state.venues.find((v) => v.id === candidateId) : null;
+        if (cand && !cand.isSample) return cand.id;
+        return state.venues.find((v) => !v.isSample)?.id || '';
+      }
+
+      // 新增紀錄的耗材預勾：範例耗材不預勾（套用上次紀錄走 existingConsumedMap，不受影響）
+      function isSupplyPrechecked(s, existingConsumedMap, isRelevant, isAvailable) {
+        if (existingConsumedMap) return Boolean(existingConsumedMap.get(s.id));
+        return !s.isSample && isRelevant && Number(s.defaultUse) > 0 && (isAvailable || (s.bottles || []).some((b) => b.left > 0));
+      }
+      // ==================== 範例資料（isSample）結束 ====================
+
+      // ==================== 重新開始（重置所有資料） ====================
+      // 與「清除範例」不同：清除範例只刪 isSample；重新開始全部歸零，
+      // 回到第一次開啟的「直接開始／載入範例看看」選擇。
+      function resetCounts() {
+        return [
+          ['🚘 車輛', state.vehicles.length, '台'],
+          ['📅 洗車紀錄', state.logs.length, '筆'],
+          ['📍 場地', state.venues.length, '個'],
+          ['🧴 藥水配方', state.recipes.length, '個'],
+          ['📦 耗材', state.supplies.length, '項'],
+          ['🔧 工具', state.tools.length, '項'],
+          ['📅 排程', state.schedules.length, '筆'],
+        ];
+      }
+
+      function performResetAll() {
+        // 先清掉所有 cwp_v01_*（含備份提醒、天氣快取、通知紀錄等操作狀態）；
+        // 舊鍵 cw_v01_*／cw_v5_* 依規則不刪除，之後寫入的新鍵空資料會遮蔽舊鍵，
+        // readRaw 優先讀新鍵，舊資料不會被遷移邏輯復活。
+        Object.keys(localStorage)
+          .filter((k) => k.startsWith('cwp_v01_'))
+          .forEach((k) => localStorage.removeItem(k));
+        state.settings = { ...getDefaultSettings(), pendingFirstRunChoice: true };
+        state.vehicles = [];
+        state.logs = [];
+        state.venues = [];
+        state.recipes = [];
+        state.supplies = [];
+        state.tools = [];
+        state.schedules = [];
+        state.categories = getDefaultCategories();
+        state.toolCategories = getDefaultToolCategories();
+        syncToolCategories();
+        state.washTypes = getDefaultWashTypes();
+        state.washTasks = getDefaultWashTasks();
+        state.noteTags = ['水壓正常', '水質硬', '有鳥糞', '有樹汁', '漆面粗糙'];
+        state.careAreas = ['車身漆面', '塑料外飾', '玻璃', '輪框', '大燈', '內裝皮革／織物'];
+        state.nextTags = ['輪框', '玻璃水痕', '底盤', '門縫', '車頂', '內裝'];
+        state.venueFacilities = getDefaultVenueFacilities();
+        state.calc = { volume: 1000, ratio: 9, mode: 'total', chemicalName: '中性預洗泡沫精' };
+        state.activeVehicleId = 'all';
+        state.activeTab = 'dashboard';
+        state.editingVehicleId = null;
+        state.prepSorting = false;
+        state.supplySubTab = 'consumables';
+        state.supplyVehicleFilter = 'all';
+        state.toolVehicleFilter = 'all';
+        state.toolStatusFilter = 'all';
+        state.supplyCategoryFilter = 'all';
+        state.supplyQuery = '';
+        state.toolQuery = '';
+        state.venueQuery = '';
+        state.recipeQuery = '';
+        state.venueQuick = 'all';
+        state.venueTopup = 'all';
+        state.venueFacility = 'all';
+        state.venueStatus = 'all';
+        state.recipeBrand = 'all';
+        state.recipeType = 'all';
+        state.recipeStatus = 'all';
+        state.toolCategoryFilter = 'all';
+        state.supplyStatusFilter = 'all';
+        state.historyTypeFilter = '全部';
+        state.historySubTab = 'history';
+        state.historyStatus = 'all';
+        state.statRange = 1;
+        state.statMonth = todayStr().slice(0, 7);
+        state.statMetric = 'cost';
+        state.historySearch = '';
+        state.historyDirtFilter = '全部';
+        state.historySatFilter = '全部';
+        state.weather = { loading: true, error: null, days: [], prev: null, updatedAt: null, stale: false };
+        state.weatherSel = 0;
+        state.weatherSlot = '';
+        saveAllState();
+        saveState(STORAGE_KEYS.CALC, state.calc);
+      }
+
+      async function confirmResetAll() {
+        const rows = resetCounts()
+          .map(([label, n, unit]) => bottleDlgRow(label, `${escapeHtml(String(n))} ${escapeHtml(unit)}`))
+          .join('');
+        const r = await appDialog({
+          title: '🗑 重新開始（重置所有資料）？',
+          bodyHtml: rows
+            + '<div class="text-[11px] text-rose-300">以上資料與所有設定將全部刪除，回到第一次開啟的選擇畫面，無法復原。建議先匯出備份。</div>',
+          actions: [
+            { key: 'export', text: '先匯出備份', tone: 'purple-soft' },
+            { key: 'reset', text: '確定重置', tone: 'rose' },
+          ],
+          cancel: '取消',
+        });
+        if (r === 'export') {
+          downloadBackup();
+          showToast('已匯出備份，尚未重置');
+          return;
+        }
+        if (r !== 'reset') return;
+        performResetAll();
+        hideModal('garage-modal');
+        render();
+        showToast('已重置，請重新開始');
+        fetchWeather();
+        promptFirstRunChoice();
+      }
+      // ==================== 重新開始（重置所有資料）結束 ====================
+
+      if (!isFirstRun && migrateSampleFlags()) saveAllState();
 
       let toastTimer = null;
       function showToast(msg, type = 'success') {
@@ -3883,10 +4225,9 @@ sel.value = v.id;
       function getCustomLocations() {
         return Array.isArray(state.settings.customLocations) ? state.settings.customLocations : [];
       }
-      // 下拉選單只列「定位位置」與自訂地點（內建 LOCATIONS 只用來替定位點命名）
+      // 下拉選單列「定位位置」（未定位時為預設地點）與自訂地點
       function allWeatherLocations() {
-        const home = state.settings.homeLocation;
-        return [...(home ? [home] : []), ...getCustomLocations()];
+        return [state.settings.homeLocation || LOCATIONS[0], ...getCustomLocations()];
       }
       function sameLoc(a, b) {
         return Boolean(a && b && a.lat === b.lat && a.lon === b.lon);
@@ -3895,22 +4236,71 @@ sel.value = v.id;
         const el = document.getElementById('weather-loc-modal');
         if (el && !el.classList.contains('hidden')) renderWeatherLocList();
       }
-      // 搜尋結果命名：縣市＋鄉鎮市區（例：苗栗縣頭份市），去掉「臺灣省 or 台灣省」
-      function formatPlaceName(r) {
-        const n = (x) => x.replace(/臺/g, '台');
-        const cleaned = [];
-        [r.admin1, r.admin2, r.admin3, r.admin4, r.name].forEach((t) => {
-          if (!t || /省|\bor\b/i.test(t)) return;
-          const idx = cleaned.findIndex((c) => n(c).includes(n(t)) || n(t).includes(n(c)));
-          if (idx >= 0) {
-            if (t.length > cleaned[idx].length) cleaned[idx] = t;
-            return;
-          }
-          cleaned.push(t);
+      // ---- 地點搜尋：鄉鎮市區用內建清單本機比對；路名／地址才送 OpenStreetMap Nominatim ----
+      // Nominatim 只送使用者輸入的查詢文字，不送其他資料；只在按搜尋時查詢，不做即時自動完成
+      const normPlaceQ = (s) => String(s || '').replace(/臺/g, '台').replace(/[\s　]/g, '');
+      const placeCore = (s) => normPlaceQ(s).replace(/(縣|市|區|鄉|鎮)$/, '');
+      const isRoadQuery = (q) => /[路街道巷弄段號]/.test(String(q || ''));
+      function searchTwPlaces(q) {
+        const nq = normPlaceQ(q);
+        if (!nq) return [];
+        const scored = [];
+        TW_PLACES.forEach((p, i) => {
+          const countyCore = placeCore(p.county);
+          const townCore = placeCore(p.town);
+          let score = 0;
+          if (nq === p.name) score = 100;
+          else if (nq === p.town) score = 95;
+          else if (nq === townCore) score = 90;
+          else if (nq.startsWith(countyCore) && nq.length > countyCore.length) {
+            const rest = nq.slice(countyCore.length).replace(/^(縣|市)/, '');
+            if (rest === p.town) score = 92;
+            else if (rest === townCore) score = 88;
+            else if (rest && (p.town.startsWith(rest) || townCore.startsWith(rest))) score = 75;
+          } else if (nq === p.county || nq === countyCore) score = 80;
+          else if (p.name.startsWith(nq)) score = 70;
+          else if (p.town.startsWith(nq) || townCore.startsWith(nq)) score = 65;
+          else if (p.name.includes(nq)) score = 60;
+          if (score) scored.push({ ...p, score, i });
         });
-        const units = cleaned.filter((t) => /[縣市區鄉鎮]$/.test(t));
-        const pick = units.length >= 2 ? units.slice(0, 2) : cleaned.slice(0, 2);
-        return n(pick.join('')) || n(r.name || '');
+        return scored
+          .sort((a, b) => b.score - a.score || a.i - b.i)
+          .slice(0, 15)
+          .map(({ score, i, ...p }) => p);
+      }
+      function parseNominatimPlace(r) {
+        const lat = Number(Number(r.lat).toFixed(4));
+        const lon = Number(Number(r.lon).toFixed(4));
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+        const a = r.address || {};
+        const county = normPlaceQ(a.county || a.city || a.state || '');
+        let town = normPlaceQ(a.town || a.suburb || a.city_district || a.municipality || '');
+        if (!/(區|鄉|鎮|市)$/.test(town)) town = '';
+        const matched = TW_PLACES.find((p) => p.county === county && p.town === town);
+        const road = [a.road, a.house_number].filter(Boolean).join('');
+        const fallbackAddr = String(r.display_name || '')
+          .split(',')
+          .map((x) => x.trim())
+          .filter((x) => x && x !== '臺灣' && x !== '台灣' && !/^\d+$/.test(x))
+          .reverse()
+          .join('');
+        const address = [county, town, road].filter(Boolean).join('') || fallbackAddr;
+        const name = matched ? matched.name : [county, town].filter(Boolean).join('') || address;
+        return name ? { name, address: address || name, lat, lon } : null;
+      }
+      async function searchNominatim(q) {
+        const params = new URLSearchParams({
+          q,
+          format: 'jsonv2',
+          countrycodes: 'tw',
+          'accept-language': 'zh-TW',
+          limit: '5',
+          addressdetails: '1',
+        });
+        const res = await fetch(`https://nominatim.openstreetmap.org/search?${params}`);
+        if (!res.ok) throw new Error('nominatim failed');
+        const data = await res.json();
+        return (Array.isArray(data) ? data : []).map(parseNominatimPlace).filter(Boolean);
       }
       function applyWeatherLocation(loc) {
         state.settings.location = loc;
@@ -3951,10 +4341,12 @@ sel.value = v.id;
         const cur = state.settings.location;
         const btn = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold';
         const usingChip = ` <span class="ml-1 text-[11px] font-bold px-2 py-0.5 rounded border bg-teal-400/15 text-teal-300 border-teal-400/35">使用中</span>`;
-        const homeOn = home && sameLoc(home, cur);
+        const homeOn = sameLoc(home || LOCATIONS[0], cur);
         let html = wlocRow(
-          `📡 ${home ? escapeHtml(home.name) : '定位位置'}${home ? (homeOn ? usingChip : '') : ' <span class="ml-1 text-[11px] font-normal text-slate-400">尚未定位</span>'}`,
-          `${home && !homeOn ? `<button type="button" data-wloc-use-home class="${btn} bg-slate-800 text-slate-300 hover:bg-slate-700">使用</button>` : ''}
+          home
+            ? `📡 ${escapeHtml(home.name)}${homeOn ? usingChip : ''}`
+            : `📍 預設：${escapeHtml(LOCATIONS[0].name)}${homeOn ? usingChip : ''}`,
+          `${!homeOn ? `<button type="button" data-wloc-use-home class="${btn} bg-slate-800 text-slate-300 hover:bg-slate-700">使用</button>` : ''}
            <button type="button" id="wloc-regps" class="${btn} bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35"><i data-lucide="locate" class="w-3 h-3"></i><span>${home ? '重新定位' : '定位'}</span></button>`
         );
         html += customs
@@ -3973,7 +4365,7 @@ sel.value = v.id;
 
         document.getElementById('wloc-regps')?.addEventListener('click', () => requestDashboardGPS());
         listEl.querySelector('[data-wloc-use-home]')?.addEventListener('click', () => {
-          applyWeatherLocation({ ...state.settings.homeLocation });
+          applyWeatherLocation({ ...(state.settings.homeLocation || LOCATIONS[0]) });
           renderWeatherLocList();
         });
         listEl.querySelectorAll('[data-wloc-use]').forEach((b) =>
@@ -4004,48 +4396,53 @@ sel.value = v.id;
       async function searchWeatherPlaces(q) {
         const box = document.getElementById('wloc-results');
         const note = (t) => `<div class="text-[11px] text-slate-400 px-1 leading-relaxed">${t}</div>`;
-        box.innerHTML = note('搜尋中…');
+        const local = searchTwPlaces(q);
+        const nq = normPlaceQ(q);
+        const exactLocal = local.some((p) => nq === p.name || nq === p.town || nq === placeCore(p.town));
+        let list = [];
+        let truncated = false;
         try {
-          const res = await fetch(
-            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=8&language=zh&format=json&countryCode=TW`
-          );
-          if (!res.ok) throw new Error('search failed');
-          const data = await res.json();
-          const seen = new Set();
-          const list = (data.results || [])
-            .map((r) => ({
-              name: formatPlaceName(r),
-              lat: Number(Number(r.latitude).toFixed(4)),
-              lon: Number(Number(r.longitude).toFixed(4)),
-            }))
-            .filter((l) => (seen.has(l.name) ? false : (seen.add(l.name), true)));
-          if (!list.length) {
-            box.innerHTML = note(`找不到「${escapeHtml(q)}」，請改輸入鄉鎮市區名稱（例如：頭城）。`);
-            return;
+          if (local.length && (!isRoadQuery(q) || exactLocal)) {
+            list = local.map(({ name, lat, lon }) => ({ name, lat, lon }));
+            truncated = list.length >= 15;
+          } else {
+            box.innerHTML = note('搜尋中…');
+            const seen = new Set();
+            list = (await searchNominatim(q)).filter((l) =>
+              seen.has(l.name) ? false : (seen.add(l.name), true)
+            );
           }
-          box.innerHTML = list
+        } catch {
+          box.innerHTML = note('搜尋失敗：請確認網路連線，或改輸入鄉鎮市區名稱（例如：頭城）。');
+          return;
+        }
+        if (!list.length) {
+          box.innerHTML = note(
+            `找不到「${escapeHtml(q)}」，請改輸入鄉鎮市區（例如：頭城）或完整地址（例如：竹南鎮中華路）。`
+          );
+          return;
+        }
+        box.innerHTML =
+          list
             .map((l, i) =>
               wlocRow(
                 `🔎 ${escapeHtml(l.name)}`,
                 `<button type="button" data-wloc-add="${i}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">加入</button>`
               )
             )
-            .join('');
-          box.querySelectorAll('[data-wloc-add]').forEach((b) =>
-            b.addEventListener('click', () => {
-              const r = saveCustomLocation(list[Number(b.dataset.wlocAdd)]);
-              if (r.status === 'full') {
-                showToast(`自訂地點已達 ${MAX_CUSTOM_LOCS} 個上限，請先刪除不用的地點`, 'error');
-                return;
-              }
-              applyWeatherLocation(r.loc);
-              hideModal('weather-loc-modal');
-              showToast(`已切換至：${r.loc.name}`);
-            })
-          );
-        } catch {
-          box.innerHTML = note('搜尋失敗：請確認網路連線。若在預覽頁開啟，外部連線可能被限制，請改用下載後的檔案。');
-        }
+            .join('') + (truncated ? note('結果較多，請加上區名縮小範圍（例如：新北板橋）。') : '');
+        box.querySelectorAll('[data-wloc-add]').forEach((b) =>
+          b.addEventListener('click', () => {
+            const r = saveCustomLocation(list[Number(b.dataset.wlocAdd)]);
+            if (r.status === 'full') {
+              showToast(`自訂地點已達 ${MAX_CUSTOM_LOCS} 個上限，請先刪除不用的地點`, 'error');
+              return;
+            }
+            applyWeatherLocation(r.loc);
+            hideModal('weather-loc-modal');
+            showToast(`已切換至：${r.loc.name}`);
+          })
+        );
       }
 
       // 回到 App 時，若定位權限已允許就靜默更新定位位置（不會跳出權限詢問）
@@ -4066,16 +4463,16 @@ sel.value = v.id;
         };
         if (!navigator.geolocation) return fail('此瀏覽器不支援 GPS 定位');
         if (window.isSecureContext === false) {
-          return fail('此頁面不是 https 安全連線，瀏覽器不允許定位，請改用「新增地點」搜尋地名');
+          return fail('此頁面不是 https 安全連線，瀏覽器不允許定位，維持目前地點；可改用搜尋地點加入');
         }
         if (!quiet) showToast('取得 GPS 定位中...');
         navigator.geolocation.getCurrentPosition(
           (pos) => {
             const { latitude, longitude } = pos.coords;
-            // 定位點用實際座標；名稱取 25 公里內最近的內建地點，超出則顯示座標
-            let closest = LOCATIONS[0];
+            // 定位點用實際座標；名稱取 25 公里內最近的鄉鎮市區，超出則顯示座標
+            let closest = TW_PLACES[0];
             let minDist = Infinity;
-            for (const loc of LOCATIONS) {
+            for (const loc of TW_PLACES) {
               const dist = Math.hypot(loc.lat - latitude, loc.lon - longitude);
               if (dist < minDist) {
                 minDist = dist;
@@ -4097,12 +4494,12 @@ sel.value = v.id;
           (err) =>
             fail(
               err && err.code === 1
-                ? '定位權限被拒絕：請在瀏覽器或手機設定允許此網站使用位置，或改用「新增地點」搜尋地名'
+                ? '定位權限被拒絕，維持目前地點：請在瀏覽器或手機設定允許此網站使用位置，或改用搜尋地點加入'
                 : err && err.code === 2
-                ? '無法取得位置：請確認手機已開啟定位服務，或改用「新增地點」搜尋地名'
+                ? '無法取得位置，維持目前地點：請確認手機已開啟定位服務，或改用搜尋地點加入'
                 : err && err.code === 3
-                ? '定位逾時：請到訊號較好的地方重試，或改用「新增地點」搜尋地名'
-                : '定位失敗，請改用「新增地點」搜尋地名'
+                ? '定位逾時，維持目前地點：請到訊號較好的地方重試，或改用搜尋地點加入'
+                : '定位失敗，維持目前地點，請改用搜尋地點加入'
             ),
           { timeout: 8000 }
         );
@@ -4336,10 +4733,6 @@ sel.value = v.id;
         const days = Math.round((new Date(`${todayStr()}T00:00`) - new Date(`${last}T00:00`)) / 864e5);
         return days >= BACKUP_REMIND_DAYS ? { text: `上次匯出是 ${days} 天前` } : null;
       }
-
-      // 版本號用日期；每次改程式一起更新，同一天多次加 .2、.3
-      const APP_VERSION = '2026.12.29';
-      document.getElementById('app-version').textContent = `版本 ${APP_VERSION}`;
 
       const buildBackupText = () => {
         const payload = {
@@ -4640,7 +5033,7 @@ sel.value = v.id;
         const customLocs = getCustomLocations();
         const curLoc = state.settings.location || LOCATIONS[0];
         let selVal = '__cur__';
-        if (homeLoc && sameLoc(curLoc, homeLoc)) selVal = '__home__';
+        if (sameLoc(curLoc, homeLoc || LOCATIONS[0])) selVal = '__home__';
         else {
           const ci = customLocs.findIndex((l) => sameLoc(l, curLoc));
           if (ci >= 0) selVal = `c:${ci}`;
@@ -4648,7 +5041,7 @@ sel.value = v.id;
         // 下拉順序：定位位置（預設）→ 我的地點；舊版留下的目前地點若不在其中，才暫列在最前面
         const locOptsHtml =
           (selVal === '__cur__' ? `<option value="__cur__" selected>📍 ${escapeHtml(curLoc.name)}</option>` : '') +
-          `<option value="__home__" ${selVal === '__home__' ? 'selected' : ''}>📡 ${homeLoc ? escapeHtml(homeLoc.name) : '定位位置（尚未定位）'}</option>` +
+          `<option value="__home__" ${selVal === '__home__' ? 'selected' : ''}>${homeLoc ? `📡 ${escapeHtml(homeLoc.name)}` : `📍 預設：${escapeHtml(LOCATIONS[0].name)}`}</option>` +
           (customLocs.length
             ? `<optgroup label="我的地點">${customLocs
                 .map((l, i) => `<option value="c:${i}" ${selVal === `c:${i}` ? 'selected' : ''}>📍 ${escapeHtml(l.name)}</option>`)
@@ -5166,7 +5559,20 @@ const backup = backupReminder();
             </div>`
           : '';
 
+        const emptyVehicleHtml =
+          state.vehicles.length === 0
+            ? `<div class="rounded-2xl bg-[#121926] border border-dashed border-slate-700 p-4 flex items-center justify-between gap-2">
+                <div class="min-w-0 text-xs text-slate-200 leading-relaxed">
+                  <span class="font-bold">尚無車輛</span><br />
+                  <span class="text-[11px] text-slate-400">先新增你的車輛，就能開始記錄洗車</span>
+                </div>
+                <button type="button" id="dash-add-vehicle-btn" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">新增車輛</button>
+              </div>`
+            : '';
+
         return `
+          ${sampleBannerHtml()}
+          ${emptyVehicleHtml}
           ${backupCardHtml}
           ${scheduleCardHtml}
           ${ctaHtml}
@@ -5212,7 +5618,7 @@ const backup = backupReminder();
                 .map((f) => ({ value: f, label: catLabel('fac', f), count: vCnt(vQc, f, vSt) })),
             ], vFac, 'data-venue-fac', 'venue-fac-btn')}`, { id: 'venue-search', value: state.venueQuery, ignoreFilters: true, placeholder: '搜尋場地名稱、地址、設施、備註…' });
         const venueFiltersHtml = `
-            ${statusGridHtml('data-venue-status', 'venue-status-btn', vSt, allLabel(`全部場地 (${state.venues.length})`), 'low', `⚠️ 餘額偏低 (${state.venues.filter((v) => venueInfo(v).low).length})`, '約可洗 1 次以下；沒有刷卡紀錄時為餘額低於 $100')}`;
+            ${statusGridHtml('data-venue-status', 'venue-status-btn', vSt, allLabel(`全部場地 (${state.venues.length})`), 'low', `⚠️ 餘額偏低 (${state.venues.filter((v) => venueInfo(v).low).length})`, '儲值過且約可洗 1 次以下；沒有刷卡紀錄時為餘額低於 $100；從未儲值不算')}`;
         const shownVenues = sortByRank(
           venueSearching
             ? state.venues.filter((v) => {
@@ -5308,7 +5714,9 @@ ${subHtml}
               }</div>`
             : shownVenues
                 .map((v) => {
-                  const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(v.location || v.name)}`;
+                  const navQuery =
+                    Number.isFinite(v.lat) && Number.isFinite(v.lon) ? `${v.lat},${v.lon}` : v.location || v.name;
+                  const navUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(navQuery)}`;
                   const hasTopUp = v.hasTopUp !== undefined ? Boolean(v.hasTopUp) : Number(v.balance || 0) > 0;
                   const bal = Number(v.balance || 0);
                   const facilities = Array.isArray(v.facilities) ? v.facilities : [];
@@ -5349,7 +5757,7 @@ ${subHtml}
                     <article class="rounded-2xl bg-[#121926] border ${
                       venueInfo(v).low ? 'border-amber-500/55' : 'border-slate-600/60'
                     } p-4 space-y-2.5 shadow">
-                      ${cardHeader('bg-teal-400/15 border-teal-400/30', '\uE000map-pin\uE001', v.name, venueInfo(v).low ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-400/45 whitespace-nowrap">⚠️ 餘額偏低</span>' : hasTopUp ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-slate-800 text-slate-300 border-slate-700 whitespace-nowrap">✅ 餘額充足</span>' : '')}
+                      ${cardHeader('bg-teal-400/15 border-teal-400/30', '\uE000map-pin\uE001', v.name, venueInfo(v).low ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-amber-500/20 text-amber-300 border-amber-400/45 whitespace-nowrap">⚠️ 餘額偏低</span>' : venueInfo(v).ever ? '<span class="text-xs font-bold px-2.5 py-1 rounded-full border bg-slate-800 text-slate-300 border-slate-700 whitespace-nowrap">✅ 餘額充足</span>' : '')}
                       ${infoBox([quickRow, payRow, facilitiesHtml], venueInfo(v).low)}
                       ${noteBox('📝', v.note)}
                       ${cardFooter(
@@ -5464,7 +5872,7 @@ return `
           ${[['venues', '📍 場地', getVenueAlertCount(), 'bg-teal-400/20 text-teal-200 border-teal-400/35'], ['recipes', '🧪 藥水配方', getRecipeAlertCount(), 'bg-teal-400/20 text-teal-200 border-teal-400/35']].reduce((html, [id, label, count, activeCls]) => html + `
 <button type="button" data-venue-sub="${id}" class="relative min-h-[38px] px-8 py-2 rounded-xl border text-xs font-semibold flex items-center justify-center ${venueSub === id ? activeCls : 'border-transparent text-slate-400'}">
 <span class="whitespace-nowrap">${label}</span>
-${count > 0 ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums bg-amber-500/25 text-amber-300">${count}</span>` : ''}
+${count > 0 ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums bg-amber-500/25 text-amber-300 gap-0.5"><i data-lucide="triangle-alert" class="w-3 h-3 shrink-0"></i>${count}</span>` : ''}
 </button>`, '<div class="grid grid-cols-2 gap-1.5 bg-[#090d16] p-1 rounded-2xl border border-slate-800">') + '</div>'}
           </div>
 ${venueSub === 'venues' ? `
@@ -5993,11 +6401,14 @@ function cardChipsHtml(ownerVeh, categoryHtml, rowBHtml) {
           .slice(0, 5);
         const avg = paid.length ? paid.reduce((t, l) => t + Number(l.cost), 0) / paid.length : 0;
         const washes = avg ? Math.floor(bal / avg) : null;
+        // 儲值過：有儲值紀錄、餘額 > 0，或有儲值卡刷卡紀錄；從未儲值的新場地不警示
+        const everTopUp = hasTopUp && ((Array.isArray(v.topups) && v.topups.length > 0) || bal > 0 || paid.length > 0);
         return {
           washes,
           qc: Boolean(v.hasQuickConnect),
           topup: hasTopUp,
-          low: hasTopUp && (washes === null ? bal < 100 : washes <= 1),
+          ever: everTopUp,
+          low: everTopUp && (washes === null ? bal < 100 : washes <= 1),
           facs: Array.isArray(v.facilities) ? v.facilities : [],
         };
       }
@@ -6077,7 +6488,7 @@ function cardChipsHtml(ownerVeh, categoryHtml, rowBHtml) {
               <span class="whitespace-nowrap">${label}</span>
               ${
                 count > 0
-                  ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums ${badgeCls}">${count}</span>`
+                  ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums ${badgeCls} gap-0.5"><i data-lucide="triangle-alert" class="w-3 h-3 shrink-0"></i>${count}</span>`
                   : ''
               }
             </button>`;
@@ -6793,7 +7204,7 @@ ${item.mode !== 'reusable' && (item.unit === 'ml' || item.unit === 'L') ? `<butt
               state.historySubTab === id ? activeCls : 'border-transparent text-slate-400 hover:text-slate-200'
             }"><span class="whitespace-nowrap">${label}</span>${
               count > 0
-                ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums bg-amber-500/25 text-amber-300">${count}</span>`
+                ? `<span class="absolute right-2 top-1/2 -translate-y-1/2 min-w-[18px] h-[18px] px-1 inline-flex items-center justify-center rounded-full text-[11px] leading-none font-bold tabular-nums bg-amber-500/25 text-amber-300 gap-0.5"><i data-lucide="triangle-alert" class="w-3 h-3 shrink-0"></i>${count}</span>`
                 : ''
             }</button>`;
         return `
@@ -7663,6 +8074,8 @@ function updateStickyVars() {
           render();
         });
         document.getElementById('open-new-log-btn')?.addEventListener('click', () => openLogModal(null));
+        document.getElementById('clear-sample-btn')?.addEventListener('click', () => clearSampleData(false));
+        document.getElementById('dash-add-vehicle-btn')?.addEventListener('click', () => openGarageModal());
         document.getElementById('dash-gps-btn')?.addEventListener('click', () => requestDashboardGPS());
         document.getElementById('dash-loc-manage-btn')?.addEventListener('click', openWeatherLocModal);
         document.getElementById('retry-weather-btn')?.addEventListener('click', () => fetchWeather());
@@ -7690,12 +8103,7 @@ function updateStickyVars() {
           const v = e.target.value;
           let found = null;
           if (v === '__home__') {
-            if (!state.settings.homeLocation) {
-              requestDashboardGPS();
-              render();
-              return;
-            }
-            found = state.settings.homeLocation;
+            found = state.settings.homeLocation || LOCATIONS[0];
           } else if (v.startsWith('c:')) {
             found = getCustomLocations()[Number(v.slice(2))];
           }
@@ -8613,9 +9021,7 @@ if (b) b.left = Math.min(b.cap, b.left + Number(c.applied || 0));
               subInfo = `剩 ${fmtQty(s.stock, s.unit)} ${escapeHtml(s.unit)}`;
             }
 
-            const checked = existingConsumedMap
-              ? Boolean(prevUsed)
-              : isRelevant && Number(s.defaultUse) > 0 && (isAvailable || (s.bottles || []).some((b) => b.left > 0));
+            const checked = isSupplyPrechecked(s, existingConsumedMap, isRelevant, isAvailable);
             const val = prevUsed ? (prevUsed.bottleId && s.unit === 'L' ? Math.round(prevUsed.amount * 1000) : prevUsed.amount) : s.bottles?.length ? s.bottles[0].use : s.mode === 'reusable' ? 1 : Number(s.defaultUse) || 1;
             const unitText = s.mode === 'reusable' ? '次' : s.bottles?.length ? 'ml' : s.unit;
             const extraAlerts = logSupplyExtraAlerts(s);
@@ -9295,7 +9701,7 @@ keepDeletedVehicleOption('log-vehicle', existing?.vehicleId);
         document.getElementById('log-cost').value = existing ? existing.cost : '';
         document.getElementById('log-notes').value = existing ? existing.notes || '' : '';
 
-        const defaultVenueId = existing ? existing.venueId : fromSched ? fromSched.venueId || '' : nextSchedule()?.venueId || state.venues[0]?.id || '';
+        const defaultVenueId = existing ? existing.venueId : pickDefaultVenueId(fromSched ? fromSched.venueId : nextSchedule()?.venueId);
         const venueSel = document.getElementById('log-venue');
         venueSel.innerHTML =
           `<option value="">-- 未指定洗車場地 --</option>` +
@@ -9386,8 +9792,8 @@ keepDeletedVehicleOption('log-vehicle', existing?.vehicleId);
       const LOG_DIRT_ICON = { 輕: 'droplet', 中: 'droplets', 重: 'flame' };
       const LOG_SAT = [['bad', '😞 不滿意'], ['ok', '😐 普通'], ['good', '😊 滿意']];
       const LOG_TAG_KINDS = {
-        tags: { iconKind: 'ntag', list: () => state.noteTags, key: () => STORAGE_KEYS.NOTE_TAGS, group: 'log-notetag-group', tone: 'teal', ph: '新增狀況標籤（例：有水垢）', noun: '狀況' },
-        next: { iconKind: 'xtag', list: () => state.nextTags, key: () => STORAGE_KEYS.NEXT_TAGS, group: 'log-nexttag-group', tone: 'teal', ph: '新增加強標籤（例：後視鏡）', noun: '加強' },
+        tags: { iconKind: 'ntag', list: () => state.noteTags, key: () => STORAGE_KEYS.NOTE_TAGS, group: 'log-notetag-group', tone: 'teal', ph: '例：有水垢', noun: '狀況' },
+        next: { iconKind: 'xtag', list: () => state.nextTags, key: () => STORAGE_KEYS.NEXT_TAGS, group: 'log-nexttag-group', tone: 'teal', ph: '例：後視鏡', noun: '加強' },
       };
       function satLabel(v) {
         return (LOG_SAT.find((x) => x[0] === v) || [])[1] || '';
@@ -9906,7 +10312,7 @@ refresh();
         return c > 0 || card ? `${fmtMoney(c)} · ${card ? '儲值卡' : '現金'}` : '未填';
       };
       const LOG_COLLAPSE_DEFS = [
-        { probe: '#log-cost', count: () => (logCostText() === '未填' ? 0 : 1), unit: '', hint: '', text: logCostText },
+        { probe: '#log-cost', open: true, count: () => (logCostText() === '未填' ? 0 : 1), unit: '', hint: '', text: logCostText },
         { probe: '#log-dirt-group', count: logNoteFilled, unit: '項心得', hint: '', text: (n) => (n > 0 ? `已填 ${n} 項` : '未填') },
         { probe: '#log-recipes-container', count: () => document.querySelectorAll('.log-recipe-chip.border-teal-400').length, unit: '種配方', hint: '' },
         { probe: '#log-supplies-list', count: () => document.querySelectorAll('.log-sup-chk:checked').length, unit: '項耗材', hint: '顯示各耗材的剩餘量、次數與期限，勾選後自動扣除。' },
@@ -9950,7 +10356,7 @@ refresh();
             head.addEventListener('click', () => toggleLogCollapse(sec));
             // 標題列原本的「選填」「+新增配方」等徽章保留；展開／收合只由標題列空白處觸發
           }
-          setLogCollapse(sec, false);
+          setLogCollapse(sec, !!d.open); // 費用與付款預設展開，其餘預設收合
         });
         updateLogCollapseSummaries();
         if (window.lucide) lucide.createIcons();
@@ -10321,6 +10727,28 @@ refresh();
         if (window.lucide) window.lucide.createIcons();
       }
 
+      // 場地座標：搜尋選定或 GPS 抓取時記下對應的地址文字；手改地址後座標失效
+      let venuePickedCoord = null;
+      function parseCoordText(text) {
+        const m = String(text || '').trim().match(/^(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)$/);
+        if (!m) return null;
+        const lat = Number(m[1]);
+        const lon = Number(m[2]);
+        return lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180 ? { lat, lon } : null;
+      }
+      function syncVenueCoordHint() {
+        const el = document.getElementById('venue-coord-hint');
+        if (!el) return;
+        el.textContent = venuePickedCoord
+          ? `已存座標 ${venuePickedCoord.lat}, ${venuePickedCoord.lon}，導航會用座標；手改地址後座標失效`
+          : '';
+      }
+      function setVenueCoord(lat, lon, forText) {
+        venuePickedCoord =
+          Number.isFinite(lat) && Number.isFinite(lon) ? { lat, lon, forText: String(forText || '').trim() } : null;
+        syncVenueCoordHint();
+      }
+
       function openVenueModal(venueId) {
         const existing = venueId ? state.venues.find((v) => v.id === venueId) : null;
         document.getElementById('venue-modal-title').textContent = existing ? '編輯洗車場地' : '新增洗車場地';
@@ -10339,6 +10767,17 @@ refresh();
         syncVenueTopupUI();
 
         document.getElementById('venue-location').value = existing ? existing.location || '' : '';
+        document.getElementById('venue-addr-results').innerHTML = '';
+        {
+          const pc = existing ? parseCoordText(existing.location) : null;
+          if (existing && Number.isFinite(existing.lat) && Number.isFinite(existing.lon)) {
+            setVenueCoord(existing.lat, existing.lon, existing.location || '');
+          } else if (pc) {
+            setVenueCoord(pc.lat, pc.lon, existing.location || '');
+          } else {
+            setVenueCoord(null, null, '');
+          }
+        }
         document.getElementById('venue-note').value = existing ? existing.note || '' : '';
         const qcVal = existing ? (existing.hasQuickConnect ? 'yes' : 'no') : 'yes';
         document.querySelectorAll('input[name="venue-quickconnect"]').forEach((r) => {
@@ -11301,12 +11740,16 @@ const vehicleSection = secCard(
                }
              </div>
              <div class="grid grid-cols-2 gap-2">
+               <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><span>車牌</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
+               <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><span>車款</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-md border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
+             </div>
+             <div class="grid grid-cols-2 gap-2">
                <input id="new-veh-plate" type="text" required value="${
                  editingVeh ? escapeHtml(editingVeh.plate) : ''
-               }" placeholder="車牌號碼 (例: BAA-9999)" class="add-input min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white uppercase placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+               }" placeholder="例：BAA-9999" class="add-input min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white uppercase placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
                <input id="new-veh-model" type="text" required value="${
                  editingVeh ? escapeHtml(editingVeh.model) : ''
-               }" placeholder="車款型號 (例: RAV4 Hybrid)" class="add-input min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+               }" placeholder="例：RAV4 Hybrid" class="add-input min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
              </div>
              <div class="flex items-center justify-between gap-2">
                <div class="flex items-center gap-2 flex-wrap min-w-0">${colorDotsHtml}${customColorHtml}</div>
@@ -11325,7 +11768,7 @@ const vehicleSection = secCard(
           countChip(state.venueFacilities.length),
           `<div class="flex flex-wrap gap-1.5">${facilitiesHtml}</div>
            ${renameBox('facility')}
-           ${addForm('add-facility-form', 'new-facility-name', '新增場地設施（例：洗車區、整理區、高壓泡沫）', 'emerald', iconPickBtn('new-facility-name', '選擇新項目的圖示'))}`
+           ${addForm('add-facility-form', 'new-facility-name', '例：洗車區、整理區', 'emerald', iconPickBtn('new-facility-name', '選擇新項目的圖示'))}`
         );
 
         const washSection = secCard(
@@ -11338,13 +11781,13 @@ const vehicleSection = secCard(
              <div class="flex items-center justify-between">${subLabel('保養類型')}${countChip(state.washTypes.length)}</div>
              <div class="flex flex-wrap gap-1.5">${washTypesHtml}</div>
              ${renameBox('washtype')}
-             ${addForm('add-washtype-form', 'new-washtype-name', '新增保養類型（例：精緻打蠟保養）', 'teal', iconPickBtn('new-washtype-name', '選擇新項目的圖示'))}
+             ${addForm('add-washtype-form', 'new-washtype-name', '例：精緻打蠟保養', 'teal', iconPickBtn('new-washtype-name', '選擇新項目的圖示'))}
            </div>
            <div class="space-y-2 pt-3 border-t border-slate-800/80">
              <div class="flex items-center justify-between">${subLabel('施作項目')}${countChip(state.washTasks.length)}</div>
              <div class="flex flex-wrap gap-1.5">${washTasksHtml}</div>
              ${renameBox('washtask')}
-             ${addForm('add-washtask-form', 'new-washtask-name', '新增施作項目（例：全車去柏油、內裝皮革乳）', 'teal', iconPickBtn('new-washtask-name', '選擇新項目的圖示'))}
+             ${addForm('add-washtask-form', 'new-washtask-name', '例：全車去柏油', 'teal', iconPickBtn('new-washtask-name', '選擇新項目的圖示'))}
            </div>`
         );
 
@@ -11433,7 +11876,8 @@ const vehicleSection = secCard(
           '資料匯出與備份還原',
           '資料存放在這個瀏覽器內，建議定期匯出 JSON 備份。',
           '',
-          `<p id="last-backup-text" class="text-[11px] text-slate-400">上次匯出：${loadState(BACKUP_AT_KEY, '') || '尚無紀錄'}</p>
+          `${sampleSettingsHtml()}
+           <p id="last-backup-text" class="text-[11px] text-slate-400">上次匯出：${loadState(BACKUP_AT_KEY, '') || '尚無紀錄'}・版本 ${APP_VERSION}</p>
            <div class="grid grid-cols-2 gap-2">
              <button type="button" id="export-json-btn" class="py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition inline-flex items-center justify-center gap-1.5">
                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>匯出 JSON 備份</span>
@@ -11445,6 +11889,12 @@ const vehicleSection = secCard(
               <button type="button" id="share-json-btn" class="col-span-2 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition inline-flex items-center justify-center gap-1.5">
                 <i data-lucide="share-2" class="w-3.5 h-3.5"></i><span>分享備份到雲端</span>
               </button>
+           </div>
+           <div class="border-t border-slate-800 pt-2.5 space-y-2">
+             <p class="text-[11px] text-slate-400 leading-relaxed">清除範例只刪範例資料；重新開始會把全部資料與設定歸零，回到第一次開啟的選擇畫面。</p>
+             <button type="button" id="reset-all-btn" class="w-full py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/40 hover:bg-rose-500/25 transition inline-flex items-center justify-center gap-1.5">
+               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>重新開始（重置所有資料）</span>
+             </button>
            </div>`
         );
 
@@ -11618,6 +12068,7 @@ const vehicleSection = secCard(
               target.plate = plate;
               target.model = model;
               target.color = color;
+              delete target.isSample; // 編輯過的範例車視為使用者自己的車，清除範例時不刪
               showToast(`已更新車輛「${plate}」`);
             }
             state.editingVehicleId = null;
@@ -12003,6 +12454,8 @@ setCatIcon(iconKind, newName, carried);
           flashSaved('save-lead-days-btn');
         });
 
+        document.getElementById('clear-sample-settings-btn')?.addEventListener('click', () => clearSampleData(true));
+        document.getElementById('reset-all-btn')?.addEventListener('click', () => confirmResetAll());
         document.getElementById('export-json-btn')?.addEventListener('click', () => {
           downloadBackup();
           showToast('已匯出 V5 完整備份檔');
@@ -12048,7 +12501,12 @@ setCatIcon(iconKind, newName, carried);
               if (!(await appAsk({ extra: compare + schedRow + lastRow, title: '⚠️ 匯入並覆蓋資料？', name: file.name, note: '現有資料會被備份檔取代，無法復原。', ok: '確定匯入', tone: 'rose' }))) { picker.value = ''; return; }
               if (Array.isArray(data.vehicles) && data.vehicles.length > 0) state.vehicles = data.vehicles;
               if (Array.isArray(data.logs)) state.logs = data.logs;
-              if (Array.isArray(data.venues)) state.venues = data.venues;
+              if (Array.isArray(data.venues))
+                state.venues = data.venues.map((v) => ({
+                  ...v,
+                  lat: Number.isFinite(v?.lat) ? v.lat : null,
+                  lon: Number.isFinite(v?.lon) ? v.lon : null,
+                }));
               if (Array.isArray(data.recipes)) state.recipes = data.recipes;
               if (Array.isArray(data.supplies)) state.supplies = data.supplies;
               if (Array.isArray(data.tools)) state.tools = data.tools.map(normalizeTool);
@@ -12064,7 +12522,13 @@ setCatIcon(iconKind, newName, carried);
               if (Array.isArray(data.venueFacilities)) state.venueFacilities = data.venueFacilities;
               if (data.schedules !== undefined) state.schedules = normalizeSchedules(data.schedules);
               else if (data.schedule !== undefined) state.schedules = normalizeSchedules(data.schedule);
+              // isSample 隨備份走；舊備份缺欄位給預設 false，原始範例實體再保守補標
+              SAMPLE_COLLECTIONS.forEach((coll) => {
+                if (Array.isArray(state[coll])) state[coll].forEach((x) => { if (x && typeof x === 'object') x.isSample = x.isSample === true; });
+              });
+              migrateSampleFlags();
               if (data.settings) state.settings = { ...state.settings, ...data.settings };
+              delete state.settings.pendingFirstRunChoice;
               state.settings.careSplitDone = Boolean(data.settings && data.settings.careSplitDone);
               migrateCareSplit();
               saveState(STORAGE_KEYS.VEHICLES, state.vehicles);
@@ -12547,9 +13011,16 @@ setCatIcon(iconKind, newName, carried);
 
             if (rows.length || warns.length) {
               const hasWarn = warns.length > 0;
+              // 摘要兩行：車輛・場地／日期・費用，存之前一眼確認沒選錯
+              const vehPlate = getVehicleById(vId)?.plate || '未選車輛';
+              const venueName = venue ? venue.name : '未指定場地';
+              const costTxt = costN > 0 ? `${fmtMoney(costN)}（${payV === 'card' ? '儲值卡' : '現金'}）` : payV === 'card' ? '費用未填（儲值卡）' : '費用未填';
+              const summaryHtml =
+                bottleDlgRow('🚘 車輛・場地', `${escapeHtml(vehPlate)}・${escapeHtml(venueName)}`) +
+                bottleDlgRow('📅 日期・費用', `${escapeHtml(dVal || '日期未填')}・${costTxt}`);
               appAsk({
                 title: hasWarn ? '⚠️ 再確認一下' : '✅ 確認儲存',
-                extra: rows.map(([k, v]) => bottleDlgRow(k, v)).join('') + warns.map(([k, v]) => bottleDlgRow(k, v, true)).join(''),
+                extra: summaryHtml + rows.map(([k, v]) => bottleDlgRow(k, v)).join('') + warns.map(([k, v]) => bottleDlgRow(k, v, true)).join(''),
                 note: hasWarn ? '要照這樣儲存嗎？' : '',
                 ok: hasWarn ? '照樣儲存' : '確定儲存',
                 tone: hasWarn ? 'amber' : 'purple',
@@ -12847,11 +13318,76 @@ bottle.left -= appliedAmt;
           showToast('抓取目前座標中...');
           navigator.geolocation.getCurrentPosition(
             (pos) => {
-              document.getElementById('venue-location').value = `${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+              const lat = Number(pos.coords.latitude.toFixed(5));
+              const lon = Number(pos.coords.longitude.toFixed(5));
+              const text = `${lat}, ${lon}`;
+              document.getElementById('venue-location').value = text;
+              setVenueCoord(lat, lon, text);
+              document.getElementById('venue-addr-results').innerHTML = '';
               showToast('已填入目前 GPS 座標');
             },
             () => showToast('無法取得 GPS 定位', 'error'),
             { timeout: 8000 }
+          );
+        });
+
+        // 手改地址後，舊座標失效，避免導航去舊位置
+        document.getElementById('venue-location').addEventListener('input', (e) => {
+          if (venuePickedCoord && e.target.value.trim() !== venuePickedCoord.forText) {
+            venuePickedCoord = null;
+            syncVenueCoordHint();
+          }
+        });
+
+        // 場地地址搜尋：按鈕觸發 Nominatim，不做即時自動完成
+        document.getElementById('venue-addr-search-btn').addEventListener('click', async () => {
+          const input = document.getElementById('venue-location');
+          const box = document.getElementById('venue-addr-results');
+          const note = (t) => `<div class="text-[11px] text-slate-400 px-1 leading-relaxed">${t}</div>`;
+          const q = input.value.trim();
+          if (!q) {
+            showToast('請先輸入路名或完整地址', 'error');
+            return;
+          }
+          const pc = parseCoordText(q);
+          if (pc) {
+            setVenueCoord(pc.lat, pc.lon, q);
+            box.innerHTML = note('已使用輸入的座標，儲存後導航會用座標。');
+            return;
+          }
+          box.innerHTML = note('搜尋中…');
+          let list = [];
+          try {
+            const seen = new Set();
+            list = (await searchNominatim(q)).filter((l) => {
+              const k = `${l.address}|${l.lat},${l.lon}`;
+              return seen.has(k) ? false : (seen.add(k), true);
+            });
+          } catch {
+            box.innerHTML = note('搜尋失敗：請確認網路連線，或手動輸入地址／抓取目前 GPS。');
+            return;
+          }
+          if (!list.length) {
+            box.innerHTML = note(`找不到「${escapeHtml(q)}」，請確認縣市區與路名，或手動輸入地址／抓取目前 GPS。`);
+            return;
+          }
+          box.innerHTML = list
+            .map(
+              (l, i) => `<div class="flex items-center justify-between gap-2 rounded-xl bg-[#090d16]/80 border border-slate-800 px-3 py-2 text-xs">
+              <span class="min-w-0 flex-1 truncate font-bold text-white">🔎 ${escapeHtml(l.address)}</span>
+              <button type="button" data-venue-addr-pick="${i}" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">選用</button>
+            </div>`
+            )
+            .join('');
+          box.querySelectorAll('[data-venue-addr-pick]').forEach((b) =>
+            b.addEventListener('click', () => {
+              const l = list[Number(b.dataset.venueAddrPick)];
+              if (!l) return;
+              input.value = l.address;
+              setVenueCoord(l.lat, l.lon, l.address);
+              box.innerHTML = '';
+              showToast('已填入地址與座標');
+            })
           );
         });
 
@@ -12871,6 +13407,14 @@ bottle.left -= appliedAmt;
             hasQuickConnect: document.querySelector('input[name="venue-quickconnect"]:checked')?.value === 'yes',
             facilities,
             location: document.getElementById('venue-location').value.trim(),
+            lat:
+              venuePickedCoord && venuePickedCoord.forText === document.getElementById('venue-location').value.trim()
+                ? venuePickedCoord.lat
+                : parseCoordText(document.getElementById('venue-location').value)?.lat ?? null,
+            lon:
+              venuePickedCoord && venuePickedCoord.forText === document.getElementById('venue-location').value.trim()
+                ? venuePickedCoord.lon
+                : parseCoordText(document.getElementById('venue-location').value)?.lon ?? null,
             note: document.getElementById('venue-note').value.trim(),
             topups: id ? (state.venues.find((v) => v.id === id)?.topups || []) : [],
           };
@@ -13540,6 +14084,7 @@ document.getElementById('tool-form').addEventListener('submit', async (e) => {
         if (state.settings.homeLocation) state.settings.location = { ...state.settings.homeLocation };
         saveState(STORAGE_KEYS.SETTINGS, state.settings);
         render();
+        if (isFirstRun || state.settings.pendingFirstRunChoice) promptFirstRunChoice();
         fetchWeather();
         silentRefreshHomeGPS();
         // 回到 App 或停留過久時自動更新天氣（超過 30 分鐘、離線資料或載入失敗時）
