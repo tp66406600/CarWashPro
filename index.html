@@ -97,7 +97,8 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 舊 JSON 備份要能匯入；新欄位給預設值
 - 新增資料項目時，儲存、匯出、匯入要一起加
 - 使用者輸入的文字，顯示前一律跳脫（escapeHtml）
-- 操作狀態（目前車輛、稀釋計算機設定、洗車計時器 cwp_v01_timer）不列入備份，重置時清除
+- 操作狀態（目前車輛、稀釋計算機設定、洗車計時器 cwp_v01_timer、紀錄草稿 cwp_v01_draft）不列入備份，重置時清除
+- 紀錄草稿：新增模式填寫中自動保存（debounce），重開恢復並顯示時間、可一鍵捨棄，儲存成功清除；編輯既有紀錄不存草稿，計時帶入／排程帶入時不恢復也不覆蓋草稿（明確帶入優先）；儀表板按鈕列下方顯示未完成草稿提示（時間、可點開表單繼續編輯），無草稿不顯示
 - 洗車計時器：儀表板開始／暫停／結束，狀態存本機操作鍵、關閉重開接續；結束帶入開始時間（不可改）與花費時間（小時＋分鐘兩欄可手改，存 durationMin 總分鐘、null＝未填，舊紀錄以開始／結束時間推算）；超過 4 小時先確認帶入或自己填；表單取消不儲存時計時保留，儲存成功才清除
 - 刪除一律先確認，寫明刪什麼
 - 範例資料一律標記 isSample；第一次開啟先選載入範例或直接開始，清除範例不動使用者自建資料
@@ -140,6 +141,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 
 【表單與排序】
 - 欄位順序：紀錄、排程＝車輛→日期→場地→類型→項目；耗材、工具＝名稱→歸屬→分類
+- 下拉新增統一放最後一項「＋ 新增○○…」（耗材／工具分類、藥水配方選耗材、護理產品）：選了展開輸入列或跳新增表單，新增後自動選取；取消回到原選擇；舊紀錄／舊配方不在清單的名稱保留為選項；選耗材的下拉選項帶庫存「名稱（庫存 x 單位）」，不另放已連結徽章
 - 必填：一般欄位用瀏覽器內建提示；特殊條件用錯誤訊息；標籤提醒用「必填／選填」成對灰標籤（同字級圓角，顏色照語意不另用警示色），全 App 表單一致（新增列不疊標籤）；可收合卡以摘要 chip 表示未選／未填、不疊標籤；「選填」只標容易誤以為必填者，有預設值／單選欄位不標
 - 紀錄表單：費用與付款卡在工具卡後、洗後天氣前、預設展開（其餘卡預設收合）；每次儲存（新增與編輯）都跳摘要確認（車輛・場地／日期・費用／已選耗材項數／耗時），扣款與警告併入同一框，取消回表單不扣任何東西
 - 儲存後：彈窗表單關閉；設定裡的新增列留在原畫面
@@ -211,7 +213,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 淋雨校正第三步：小幅調整降雨權重（上限 ±15%、設定頁可關閉）
 - 洗車指數扣分權重檢視、雨後路面扣分與實際路況比對
 之後處理（等試用回饋再決定）
-- 草稿自動保存、快速記錄模式
+- 快速記錄模式
 - 設定頁長度／備份區上移（暫緩）、護理預設天數
 待決定
 - 空氣品質／沙塵提醒
@@ -435,6 +437,11 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             </button>
           </div>
           <input type="hidden" hidden id="log-edit-id" />
+          <div id="log-draft-banner" class="hidden items-center gap-2 rounded-2xl bg-teal-500/10 border border-teal-400/40 px-4 py-2.5">
+            <i data-lucide="file-clock" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i>
+            <span id="log-draft-banner-text" class="flex-1 min-w-0 text-xs font-semibold text-teal-200"></span>
+            <button type="button" id="log-draft-discard" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold text-rose-300 border border-rose-400/40 hover:bg-rose-500/10 transition">捨棄草稿</button>
+          </div>
 
           <!-- 套用上次紀錄 -->
           <button type="button" id="log-apply-last-btn" class="hidden w-full items-center justify-between gap-2 rounded-2xl bg-purple-500/25 border border-purple-400/40 px-4 py-2.5 text-left hover:bg-purple-500/35 transition">
@@ -871,7 +878,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             <div id="sched-prep-list" class="flex flex-col gap-1.5"></div>
             <div class="flex gap-2">
               <button type="button" id="sched-prep-icon" data-icon="" aria-label="選擇圖示" class="shrink-0 w-9 rounded-xl bg-[#090d16] border border-slate-700/80 text-base text-slate-300">🏷️</button>
-              <input id="sched-prep-input" type="text" maxlength="30" placeholder="例：帶收水毛巾" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-base text-white focus:border-teal-400 focus:outline-none" />
+              <input id="sched-prep-input" type="text" maxlength="30" placeholder="例：帶收水毛巾" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
               <button type="button" id="sched-prep-add" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
             </div>
             <details class="group">
@@ -990,7 +997,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               <!-- 新增設施（固定在下方，比照系統設定） -->
               <div class="flex gap-2">
                 <button type="button" id="venue-new-facility-icon" data-icon="" aria-label="選擇圖示" class="shrink-0 w-9 rounded-xl bg-[#090d16] border border-slate-700/80 text-base text-slate-300">🏷️</button>
-                <input id="venue-new-facility-input" type="text" placeholder="例：遮雨棚" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
+                <input id="venue-new-facility-input" type="text" placeholder="例：遮雨棚" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
                 <button type="button" id="venue-new-facility-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40">+ 新增</button>
               </div>
           </div>
@@ -1105,53 +1112,10 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
           <div id="recipe-single-fields" class="rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4 space-y-2.5">
 <div class="flex items-center gap-1.5 text-xs font-bold text-white"><i data-lucide="test-tube" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>單一稀釋設定</span></div>
             <div>
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplets" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>使用哪款藥水（從耗材庫選擇或自行輸入）</span></label>
-              <div class="space-y-2">
-                <select id="recipe-chemical-select" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white"></select>
-                <input id="recipe-chemical-custom" type="text" placeholder="或輸入新藥水品牌名稱" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
-              </div>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplets" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>使用哪款藥水（從耗材庫選擇）</span></label>
+              <select id="recipe-chemical-select" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white"></select>
 
-              <!-- 既有關聯耗材提示 -->
-              <div id="recipe-existing-supply-badge" class="hidden mt-1 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[11px] text-slate-300 flex items-center justify-between">
-                <span>✅ 已連結現有耗材庫項目，無需重複建檔</span>
-                <span id="recipe-existing-supply-stock" class="font-bold text-teal-300"></span>
-              </div>
 
-              <!-- 自行輸入新藥水時：同步新增耗材（版型比照「新增耗材」） -->
-              <div id="recipe-sync-supply-box" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-2.5">
-                <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-300">
-                  <input id="recipe-sync-supply-chk" type="checkbox" checked class="w-4 h-4 rounded accent-teal-400" />
-                  <span class="inline-flex items-center gap-1.5"><i data-lucide="package-plus" class="w-3.5 h-3.5 shrink-0"></i><span>同步新增此藥水至耗材庫</span></span>
-                </label>
-                <div id="recipe-sync-supply-fields" class="space-y-2.5">
-                  <div>
-                    <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="car" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>歸屬車輛（專用 / 共用）</span></label>
-                    <select id="recipe-sync-vehicle" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white"></select>
-                  </div>
-                  <div>
-                    <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材分類</span></label>
-                    <select id="recipe-sync-category" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white"></select>
-                  </div>
-                  <div class="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>目前庫存</span></label>
-                      <input id="recipe-sync-stock" type="number" inputmode="numeric" min="0" step="1" value="500" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white" />
-                    </div>
-                    <div>
-                      <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="ruler" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單位</span></label>
-                      <div class="w-full rounded-xl bg-[#090d16] border border-slate-800 px-3 py-2 text-xs font-bold text-slate-300 select-none cursor-default" aria-label="單位固定為 ml">ml</div>
-                    </div>
-                    <div>
-                      <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>警戒量</span></label>
-                      <input id="recipe-sync-threshold" type="number" inputmode="numeric" min="0" step="1" value="150" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white" />
-                    </div>
-                    <div>
-                      <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單次用量</span></label>
-                      <input id="recipe-sync-default-use" type="number" inputmode="numeric" min="0" step="1" value="100" class="focus:outline-none focus:border-teal-400 w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white" />
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
 
             <div>
@@ -1193,11 +1157,11 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             </div>
           </div>
 
-          <!-- 多款藥水複合配方區塊（防重複選取現有耗材藥水＋支援新藥水同步建檔＋重複檢查） -->
+          <!-- 多款藥水複合配方區塊（防重複選取現有耗材藥水＋下拉最後一項新增耗材＋重複檢查） -->
           <div id="recipe-compound-fields" class="hidden space-y-2.5 rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4">
             <div class="flex items-center justify-between">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold text-white"><i data-lucide="test-tubes" class="w-3.5 h-3.5 shrink-0 text-teal-300"></i><span>複合配方成分明細（藥水 + 純水）</span></span>
-              <button type="button" id="add-compound-row-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30 transition">
+              <button type="button" id="add-compound-row-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">
                 + 加入藥水
               </button>
             </div>
@@ -1254,21 +1218,18 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             <select id="supply-vehicle" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400"></select>
           </div>
           <div>
-            <div class="flex items-end justify-between mb-1">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材分類</span></label>
-              <button type="button" id="supply-modal-manage-cat-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">+ 新增分類</button>
-            </div>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材分類</span></label>
             <select id="supply-category" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-400"></select>
           </div>
           <div id="supply-caretype-wrap" class="hidden">
             <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplets" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>護理類型</span></label>
             <select id="supply-caretype" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-400"><option value="維護劑">維護劑</option><option value="蠟">蠟</option><option value="封體">封體</option></select>
           </div>
-          <div id="supply-new-cat-box" class="hidden flex gap-1.5 bg-[#090d16] p-2 rounded-xl border border-teal-400/40">
-            <button type="button" data-new-icon="" data-for="supply-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700 bg-[#090d16] text-base" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
-<input id="supply-new-cat-input" type="text" placeholder="例：輪框專用" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
-            <button type="button" id="supply-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30">+ 新增</button>
-            <button type="button" id="supply-new-cat-cancel" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
+          <div id="supply-new-cat-box" class="hidden flex gap-2">
+            <button type="button" data-new-icon="" data-for="supply-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700/80 bg-[#090d16] text-base hover:bg-slate-800 transition" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
+<input id="supply-new-cat-input" type="text" placeholder="例：輪框專用" class="add-input flex-1 min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+            <button type="button" id="supply-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
+            <button type="button" id="supply-new-cat-cancel" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
           </div>
           <div>
             <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="split" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>使用方式</span></label>
@@ -1463,17 +1424,14 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             <select id="tool-vehicle" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:outline-none focus:border-teal-400"></select>
           </div>
           <div>
-            <div class="flex items-end justify-between mb-1">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>工具分類</span></label>
-              <button type="button" id="tool-modal-manage-cat-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">+ 新增分類</button>
-            </div>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>工具分類</span></label>
             <select id="tool-category" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:outline-none focus:border-teal-400"></select>
           </div>
-          <div id="tool-new-cat-box" class="hidden flex gap-1.5 bg-[#090d16] p-2 rounded-xl border border-teal-400/40">
-            <button type="button" data-new-icon="" data-for="tool-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700 bg-[#090d16] text-base" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
-<input id="tool-new-cat-input" type="text" placeholder="例：清潔刷具" class="add-input flex-1 min-w-0 bg-transparent px-2 py-1 text-xs text-white focus:outline-none" />
-            <button type="button" id="tool-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30">+ 新增</button>
-            <button type="button" id="tool-new-cat-cancel" class="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
+          <div id="tool-new-cat-box" class="hidden flex gap-2">
+            <button type="button" data-new-icon="" data-for="tool-new-cat-input" class="shrink-0 w-9 rounded-xl border border-slate-700/80 bg-[#090d16] text-base hover:bg-slate-800 transition" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
+<input id="tool-new-cat-input" type="text" placeholder="例：清潔刷具" class="add-input flex-1 min-w-0 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+            <button type="button" id="tool-new-cat-confirm" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
+            <button type="button" id="tool-new-cat-cancel" class="shrink-0 px-3 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-semibold">取消</button>
           </div>
           <div id="tool-battery-fields" class="hidden rounded-2xl bg-[#090d16]/80 border border-slate-700/80 p-4 space-y-2.5">
             <div class="text-xs font-bold text-white flex items-center gap-1.5">
@@ -1617,7 +1575,7 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
     /**
      * Car Wash Pro V5 - 智慧洗車日誌
      * 完整單檔版：支援多車庫管理、場地儲值功能開關、場地設施管理、
-     * 藥水配方（單一稀釋／複合調配防重複選取＋新藥水同步建檔）、耗材壽命追蹤與洗車工具管理
+     * 藥水配方（單一稀釋／複合調配防重複選取＋下拉最後一項新增耗材）、耗材壽命追蹤與洗車工具管理
      */
     (function () {
       // ---- 共用：彩色方塊線條圖示標題（與儀表板 dashHead 同款） ----
@@ -2068,7 +2026,7 @@ ${optCount > 10 ? '<div class="p-2 border-b border-slate-800"><div class="relati
         document.addEventListener('DOMContentLoaded', schedule);
         schedule();
       })();
-      const APP_VERSION = '2027.01.01.3';
+      const APP_VERSION = '2027.01.01.9';
       const STORAGE_KEYS = {
         VEHICLES: 'cwp_v01_vehicles',
         ACTIVE_VEHICLE: 'cwp_v01_active_vehicle',
@@ -5591,6 +5549,11 @@ sel.value = v.id;
 
         // ==================== 2. 主要操作 ====================
         const washTimer = loadWashTimer();
+        const logDraft = loadLogDraft();
+        const draftHintHtml = logDraft
+          ? (() => { const dt = new Date(Number(logDraft.savedAt)); const pad = (x) => String(x).padStart(2, '0');
+              return `<button type="button" id="draft-hint-btn" aria-label="繼續編輯未完成草稿" class="w-full flex items-center justify-center gap-1.5 py-1.5 -my-1.5 rounded-xl text-xs font-semibold text-teal-200 hover:bg-teal-400/10 active:scale-[0.99] transition"><i data-lucide="file-clock" class="w-3 h-3 shrink-0 text-teal-300"></i><span>有未完成草稿（${pad(dt.getMonth() + 1)}/${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}），點此繼續編輯</span></button>`; })()
+          : '';
         const timerElapsedTxt = washTimer ? fmtTimerClock(washTimerElapsedMs(washTimer)) : '';
         const timerStartTxt = washTimer
           ? `${String(new Date(washTimer.startedAt).getHours()).padStart(2, '0')}:${String(new Date(washTimer.startedAt).getMinutes()).padStart(2, '0')}`
@@ -5611,6 +5574,7 @@ sel.value = v.id;
                    <span>開始計時</span>
                  </button>`}
           </div>
+          ${draftHintHtml}
           ${washTimer ? `
           <section class="rounded-2xl bg-[#121926] border border-teal-400/40 p-4 space-y-2.5 shadow-lg" aria-label="洗車計時器">
             <div class="flex items-center justify-between gap-2 min-w-0">
@@ -8778,6 +8742,7 @@ function updateStickyVars() {
           render();
         });
         document.getElementById('open-new-log-btn')?.addEventListener('click', () => openLogModal(null));
+        document.getElementById('draft-hint-btn')?.addEventListener('click', () => openLogModal(null));
         document.getElementById('wash-timer-start-btn')?.addEventListener('click', startWashTimer);
         document.getElementById('wash-timer-pause-btn')?.addEventListener('click', toggleWashTimerPause);
         document.getElementById('wash-timer-cancel-btn')?.addEventListener('click', cancelWashTimer);
@@ -9919,7 +9884,7 @@ ${s.bottles?.length ? `<div class="basis-full pl-6"><select data-sup-src="${esca
         const seen = new Set();
         return state.supplies
           .filter((x) => x.category === cat && !seen.has(x.name) && seen.add(x.name))
-          .map((x) => ({ name: x.name, wtype: kind === 'wax' ? (CARE_TYPES.includes(x.careType) ? x.careType : guessCareType(x.name)) : '' }));
+          .map((x) => ({ name: x.name, stock: x.stock, unit: x.unit, wtype: kind === 'wax' ? (CARE_TYPES.includes(x.careType) ? x.careType : guessCareType(x.name)) : '' }));
       }
       // 護理選擇（紀錄、排程共用）：部位只列一次，選了部位再勾鍍膜／維護劑
       const careChipCls = (act) => `px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition ${act ? 'bg-teal-400/20 border-teal-400 text-teal-200' : 'bg-[#090d16] border-slate-700/80 text-slate-300'}`;
@@ -9972,9 +9937,10 @@ function renderSchedCare() {
   const items = (window.__schedCare = window.__schedCare || []);
   const open = (items.open = items.open || new Set());
   box.innerHTML = carePickerHtml(items, open, (i, K, n) => {
-    const names = careSupplies(K.k).map((x) => x.name);
-    const list = i.product && !names.includes(i.product) ? [...names, i.product] : names;
-    return `<div class="flex items-center gap-1.5"><span class="shrink-0 w-12 text-xs font-medium text-slate-300">${K.k === 'wax' ? '維護劑' : '鍍膜'}</span><select data-sc-product="${n}" class="min-w-0 flex-1 h-10 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"><option value="">-- 尚未決定產品 --</option>${list.map((x) => `<option value="${escapeHtml(x)}" ${x === i.product ? 'selected' : ''}>${escapeHtml(x)}</option>`).join('')}</select></div>`;
+    const sups = careSupplies(K.k);
+    const names = sups.map((x) => x.name);
+    const list = i.product && !names.includes(i.product) ? [...sups, { name: i.product, stock: null }] : sups;
+    return `<div class="flex items-center gap-1.5"><span class="shrink-0 w-12 text-xs font-medium text-slate-300">${K.k === 'wax' ? '維護劑' : '鍍膜'}</span><select data-sc-product="${n}" class="min-w-0 flex-1 h-10 rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white focus:border-teal-400 focus:outline-none"><option value="">-- 尚未決定產品 --</option>${list.map((x) => `<option value="${escapeHtml(x.name)}" ${x.name === i.product ? 'selected' : ''}>${escapeHtml(x.name + (x.stock == null ? '（原紀錄產品）' : '（庫存 ' + fmtQty(x.stock, x.unit) + ' ' + (x.unit || '') + '）'))}</option>`).join('')}</select></div>`;
   }) + careManageHtml(items.manage);
   document.getElementById('sched-care-add').classList.toggle('hidden', !items.manage);
   document.getElementById('sched-care-manage').textContent = items.manage ? '完成' : '管理部位';
@@ -10107,7 +10073,7 @@ function setLogCare(items) {
                 const custom = Boolean(i.product && !known); // 舊紀錄裡不在清單的產品：保留可看、可改，但不扣庫存
                 const opts =
                   `<option value="">-- 從清單選擇產品 --</option>` +
-                  sups.map((n) => `<option value="${escapeHtml(n.name)}" ${!custom && n.name === i.product ? 'selected' : ''}>${escapeHtml(n.wtype ? n.wtype + '｜' + n.name : n.name)}</option>`).join('') +
+                  sups.map((n) => `<option value="${escapeHtml(n.name)}" ${!custom && n.name === i.product ? 'selected' : ''}>${escapeHtml((n.wtype ? n.wtype + '｜' : '') + n.name + '（庫存 ' + fmtQty(n.stock, n.unit) + ' ' + (n.unit || '') + '）')}</option>`).join('') +
                   (custom ? `<option value="__custom__" selected>原紀錄產品（不扣庫存）</option>` : '') +
                   `<option value="__new__">＋ 新增耗材…</option>`;
                 const typeSel =
@@ -10425,6 +10391,117 @@ function setLogCare(items) {
         return JSON.stringify([fields, chips]);
       }
 
+      // ===== 紀錄草稿（操作狀態，不入備份）：新增模式自動保存，編輯／計時帶入／排程帶入不覆蓋 =====
+      const DRAFT_KEY = 'cwp_v01_draft';
+      let draftSaveTimer = null;
+      function loadLogDraft() {
+        let d = null;
+        const raw = localStorage.getItem(DRAFT_KEY);
+        try { d = JSON.parse(raw || 'null'); } catch { d = null; }
+        if (!d || typeof d !== 'object' || Array.isArray(d) || !Number.isFinite(Number(d.savedAt))) {
+          if (raw !== null) clearLogDraft();
+          return null;
+        }
+        return d;
+      }
+      function clearLogDraft() {
+        clearTimeout(draftSaveTimer); draftSaveTimer = null;
+        try { localStorage.removeItem(DRAFT_KEY); } catch { /* 忽略 */ }
+        const b = document.getElementById('log-draft-banner');
+        if (b) { b.classList.add('hidden'); b.classList.remove('flex'); }
+      }
+      function collectLogDraft() {
+        const v = (id) => document.getElementById(id)?.value ?? '';
+        return {
+          savedAt: Date.now(),
+          vehicleId: v('log-vehicle'), date: v('log-date'), venueId: v('log-venue'),
+          startTime: v('log-start-time'), endTime: v('log-end-time'),
+          durH: v('log-duration-hours'), durM: v('log-duration-mins'),
+          cost: v('log-cost'), notes: v('log-notes'), type: v('log-type'),
+          payment: document.querySelector('input[name="log-payment"]:checked')?.value || 'cash',
+          rained: document.querySelector('input[name="log-rained"]:checked')?.value || '',
+          tasks: [...document.querySelectorAll('#log-tasks-container .task-chip.border-teal-400')].map((c) => c.dataset.task),
+          recipeIds: [...document.querySelectorAll('#log-recipes-container .log-recipe-chip.border-teal-400')].map((c) => c.dataset.recChip),
+          recipeMult: { ...(window.__logRecipeMult || {}) },
+          careItems: (window.__logCare?.items || []).map((x) => ({ ...x })),
+          note: { dirt: window.__logNote?.dirt || '', sat: window.__logNote?.sat || '', tags: [...(window.__logNote?.tags || [])], next: [...(window.__logNote?.next || [])] },
+          supplies: [...document.querySelectorAll('.log-sup-chk')].map((c) => ({
+            id: c.dataset.supId, checked: c.checked,
+            amt: document.querySelector(`[data-sup-amt="${c.dataset.supId}"]`)?.value ?? '',
+            left: document.querySelector(`[data-sup-left="${c.dataset.supId}"]`)?.value ?? '',
+            src: document.querySelector(`[data-sup-src="${c.dataset.supId}"]`)?.value || '',
+          })),
+          tools: [...document.querySelectorAll('.log-tool-chk')].map((c) => ({
+            id: c.dataset.logToolId, checked: c.checked,
+            status: document.querySelector(`[data-log-tool-status="${c.dataset.logToolId}"]`)?.value || 'normal',
+          })),
+        };
+      }
+      function flushLogDraft() {
+        clearTimeout(draftSaveTimer); draftSaveTimer = null;
+        if (window.__logDraftDisabled || document.getElementById('log-edit-id')?.value) return;
+        if (document.getElementById('log-modal')?.classList.contains('hidden')) return;
+        if (readLogForm() === logFormSnapshot) return; // 沒改過不建／不更新草稿
+        saveState(DRAFT_KEY, collectLogDraft());
+      }
+      function scheduleLogDraft() {
+        if (window.__logDraftDisabled || document.getElementById('log-edit-id')?.value) return;
+        clearTimeout(draftSaveTimer);
+        draftSaveTimer = setTimeout(flushLogDraft, 600);
+      }
+      function applyLogDraft(d) {
+        const str = (x) => (typeof x === 'string' ? x : '');
+        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+        if (state.vehicles.some((x) => x.id === d.vehicleId)) {
+          setV('log-vehicle', d.vehicleId);
+          renderLogSuppliesList(d.vehicleId, null);
+          renderLogToolsList(null, d.vehicleId);
+        }
+        if (/^\d{4}-\d{2}-\d{2}$/.test(str(d.date))) setV('log-date', d.date);
+        setV('log-venue', state.venues.some((x) => x.id === d.venueId) ? d.venueId : '');
+        setV('log-start-time', normalizeTimeHM(str(d.startTime)));
+        setV('log-end-time', normalizeTimeHM(str(d.endTime)));
+        setV('log-duration-hours', str(d.durH)); setV('log-duration-mins', str(d.durM));
+        setV('log-cost', str(d.cost)); setV('log-notes', str(d.notes));
+        document.querySelectorAll('input[name="log-payment"]').forEach((r) => { r.checked = r.value === (d.payment === 'card' ? 'card' : 'cash'); });
+        document.querySelectorAll('input[name="log-rained"]').forEach((r) => { r.checked = r.value === str(d.rained); });
+        if (state.washTypes.includes(d.type)) renderLogTypePills(d.type);
+        renderLogTaskChips(new Set((Array.isArray(d.tasks) ? d.tasks : []).filter((t) => state.washTasks.includes(t))));
+        window.__logRecipeMult = d.recipeMult && typeof d.recipeMult === 'object' && !Array.isArray(d.recipeMult) ? { ...d.recipeMult } : {};
+        renderLogRecipeChips(new Set((Array.isArray(d.recipeIds) ? d.recipeIds : []).filter((id) => state.recipes.some((r) => r.id === id))));
+        setLogCare((Array.isArray(d.careItems) ? d.careItems : []).filter((x) => x && typeof x === 'object' && typeof x.kind === 'string' && typeof x.area === 'string'));
+        const n = d.note && typeof d.note === 'object' ? d.note : {};
+        window.__logNote = { dirt: str(n.dirt), sat: str(n.sat), tags: (Array.isArray(n.tags) ? n.tags : []).filter((t) => typeof t === 'string'), next: (Array.isArray(n.next) ? n.next : []).filter((t) => typeof t === 'string') };
+        renderLogNoteChips(); setupLogNoteChips();
+        (Array.isArray(d.supplies) ? d.supplies : []).forEach((x) => {
+          if (!x || !state.supplies.some((s2) => s2.id === x.id)) return;
+          const chk = document.querySelector(`.log-sup-chk[data-sup-id="${x.id}"]`);
+          if (!chk) return;
+          chk.checked = Boolean(x.checked);
+          const amt = document.querySelector(`[data-sup-amt="${x.id}"]`); if (amt && typeof x.amt === 'string') amt.value = x.amt;
+          const left = document.querySelector(`[data-sup-left="${x.id}"]`); if (left && typeof x.left === 'string') left.value = x.left;
+          const src = document.querySelector(`[data-sup-src="${x.id}"]`);
+          if (src && [...src.options].some((o) => o.value === x.src)) src.value = x.src;
+        });
+        (Array.isArray(d.tools) ? d.tools : []).forEach((x) => {
+          if (!x || !state.tools.some((t) => t.id === x.id)) return;
+          const chk = document.querySelector(`.log-tool-chk[data-log-tool-id="${x.id}"]`);
+          if (!chk) return;
+          chk.checked = Boolean(x.checked);
+          const sel = document.querySelector(`[data-log-tool-status="${x.id}"]`);
+          if (sel) sel.value = x.status === 'broken' ? 'broken' : 'normal';
+        });
+        updateLogVenueAndCardUI(); updateLogTimeHint(); updateLogStickyBar();
+        updateLogScheduleSync(false); updateLogCollapseSummaries(); updateLogSupplyWarnings(); updateLogDeductSummary();
+        const dt = new Date(Number(d.savedAt));
+        const pad = (x) => String(x).padStart(2, '0');
+        document.getElementById('log-draft-banner-text').textContent =
+          `已恢復草稿（${pad(dt.getMonth() + 1)}/${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}）`;
+        const b = document.getElementById('log-draft-banner');
+        b.classList.remove('hidden'); b.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
       function openLogModal(editLogId, fromSchedId, timerPrefill = null) {
         // 從排程清單進來時，指定要帶入並同步清除的那一筆
         const fromSched = fromSchedId ? findSchedule(fromSchedId) : null;
@@ -10556,6 +10633,14 @@ keepDeletedVehicleOption('log-vehicle', existing?.vehicleId);
         setupLogLiveHints();
         updateLogSupplyWarnings();
         updateLogDeductSummary();
+        // 草稿：一般新增才恢復；編輯／計時帶入／排程帶入不恢復也不覆蓋（明確帶入優先，草稿保留）
+        window.__logDraftDisabled = Boolean(existing || timerPrefill || fromSched);
+        const draftBanner = document.getElementById('log-draft-banner');
+        draftBanner.classList.add('hidden'); draftBanner.classList.remove('flex');
+        if (!window.__logDraftDisabled) {
+          const draft = loadLogDraft();
+          if (draft) applyLogDraft(draft);
+        }
         showModal('log-modal');
         logFormSnapshot = readLogForm();
         logFormTouched = false;
@@ -10619,7 +10704,7 @@ keepDeletedVehicleOption('log-vehicle', existing?.vehicleId);
               ? `<div class="flex gap-2">
                    <button type="button" data-new-icon="" data-for="log-tag-${kind}" data-pick-title="選擇新標籤的圖示" data-tag-pick="${kind}" class="shrink-0 w-9 rounded-xl border border-slate-700/80 bg-[#121926] text-base hover:bg-slate-800 transition" title="選擇圖示" aria-label="選擇圖示">🏷️</button>
                    <input data-tag-input="${kind}" type="text" maxlength="12" placeholder="${escapeHtml(K.ph)}" class="add-input flex-1 min-w-0 rounded-xl bg-[#121926] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" style="font-size:12px;" />
-                   <button type="button" data-tag-act="add-ok" data-tag-kind="${kind}" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold transition ${btnTone[K.tone]}">+ 新增</button>
+                   <button type="button" data-tag-act="add-ok" data-tag-kind="${kind}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${btnTone[K.tone]}">+ 新增</button>
                    <button type="button" data-tag-act="add-cancel" data-tag-kind="${kind}" class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 hover:bg-slate-700 transition">取消</button>
                  </div>`
               : `<div class="grid grid-cols-2 gap-2">
@@ -11623,56 +11708,33 @@ refresh();
       }
 
       // ==================== 藥水配方 Modal（單一稀釋 & 複合調配） ====================
-      function updateRecipeSyncDefaultDose() {
-        const doseInput = document.getElementById('recipe-sync-default-use');
-        if (!doseInput) return;
-        const vol = Math.max(1, Number(document.getElementById('recipe-volume')?.value) || 1000);
-        const ratio = Math.max(0.1, Number(document.getElementById('recipe-ratio')?.value) || 9);
-        const basis = document.querySelector('input[name="recipe-basis"]:checked')?.value || 'total';
-        const calc = calculateDilution(vol, ratio, basis);
-        doseInput.value = Math.max(1, Math.round(calc.concentrateMl));
-      }
-
-      function syncRecipeSyncSupplyUI() {
-        const customInput = document.getElementById('recipe-chemical-custom');
-        const selectEl = document.getElementById('recipe-chemical-select');
-        const syncBox = document.getElementById('recipe-sync-supply-box');
-        const syncChk = document.getElementById('recipe-sync-supply-chk');
-        const syncFields = document.getElementById('recipe-sync-supply-fields');
-        const existingBadge = document.getElementById('recipe-existing-supply-badge');
-        const existingStockEl = document.getElementById('recipe-existing-supply-stock');
-        if (!customInput || !syncBox) return;
-
-        const customVal = customInput.value.trim();
-        const selectVal = selectEl?.value || '';
-        const targetName = customVal || selectVal;
-
-        if (!targetName) {
-          syncBox.classList.add('hidden');
-          existingBadge?.classList.add('hidden');
-          return;
-        }
-
-        const matchedSupply = state.supplies.find(
-          (s) => s.mode !== 'reusable' && s.name.trim().toLowerCase() === targetName.toLowerCase()
+      // 藥水下拉統一：最後一項「＋ 新增耗材…」跳完整新增耗材表單（比照護理維護劑），
+      // 配方表單留在下層不關閉，已填內容不遺失；取消新增回到原選擇。
+      function recipeChemOptions(selectedName) {
+        const chemSupplies = state.supplies.filter((x) => x.mode !== 'reusable');
+        const sel = String(selectedName || '');
+        const known = chemSupplies.some((x) => x.name === sel);
+        return (
+          `<option value="">-- 選擇現有藥水 --</option>` +
+          chemSupplies
+            .map(
+              (x) =>
+                `<option value="${escapeHtml(x.name)}" ${sel === x.name ? 'selected' : ''}>🧴 ${escapeHtml(x.name)}（庫存 ${fmtQty(x.stock, x.unit)} ${escapeHtml(x.unit)}）</option>`
+            )
+            .join('') +
+          (sel && !known ? `<option value="${escapeHtml(sel)}" selected>${escapeHtml(sel)}（原紀錄產品）</option>` : '') +
+          `<option value="__new__">＋ 新增耗材…</option>`
         );
-
-        if (matchedSupply) {
-          syncBox.classList.add('hidden');
-          if (existingBadge) {
-            existingBadge.classList.remove('hidden');
-            if (existingStockEl) {
-              existingStockEl.textContent = `目前庫存 ${fmtQty(matchedSupply.stock, matchedSupply.unit)}${matchedSupply.unit}`;
-            }
-          }
-        } else {
-          existingBadge?.classList.add('hidden');
-          syncBox.classList.remove('hidden');
-          if (syncFields) {
-            if (syncChk?.checked) syncFields.classList.remove('hidden');
-            else syncFields.classList.add('hidden');
-          }
-        }
+      }
+      function populateRecipeChemSelect(selectedName) {
+        const sel = document.getElementById('recipe-chemical-select');
+        sel.innerHTML = recipeChemOptions(selectedName);
+        sel.dataset.prevChem = sel.value === '__new__' ? '' : sel.value;
+        if (sel.value === '__new__') sel.value = '';
+      }
+      function openRecipeNewSupply(ctx) {
+        window.__recipeNewCtx = ctx;
+        openSupplyModal(null, { category: state.categories.includes('藥水清潔') ? '藥水清潔' : state.categories[0] });
       }
 
       function validateCompoundDuplicates() {
@@ -11683,9 +11745,8 @@ refresh();
 
         rows.forEach((row) => {
           const selectVal = row.querySelector('select.comp-select')?.value.trim() || '';
-          const customVal = row.querySelector('.comp-custom')?.value.trim() || '';
-          if (selectVal) selectedDropdownValues.add(selectVal);
-          const effectiveName = customVal || selectVal;
+          if (selectVal && selectVal !== '__new__') selectedDropdownValues.add(selectVal);
+          const effectiveName = selectVal === '__new__' ? '' : selectVal;
           const key = effectiveName.toLowerCase();
           row.dataset.effectiveName = effectiveName;
           row.dataset.nameKey = key;
@@ -11702,7 +11763,7 @@ refresh();
           if (selEl) {
             const currentVal = selEl.value;
             Array.from(selEl.options).forEach((opt) => {
-              if (!opt.value) return;
+              if (!opt.value || opt.value === '__new__') { opt.disabled = false; return; }
               if (!opt.dataset.baseLabel) {
                 opt.dataset.baseLabel = opt.textContent;
               }
@@ -11734,148 +11795,38 @@ refresh();
 
       function addCompoundIngredientRow(name = '', amount = 50) {
         const list = document.getElementById('compound-ingredients-list');
-        const chemSupplies = state.supplies.filter((s) => s.mode !== 'reusable');
-        const trimmedInit = String(name || '').trim();
-        const matchedExisting = trimmedInit
-          ? chemSupplies.find((s) => s.name.trim().toLowerCase() === trimmedInit.toLowerCase())
-          : null;
-
-        const alreadyTakenInOtherRows = matchedExisting
-          ? Array.from(document.querySelectorAll('#compound-ingredients-list select.comp-select')).some(
-              (sel) => sel.value === matchedExisting.name
-            )
-          : false;
-
-        const initSelectVal = matchedExisting && !alreadyTakenInOtherRows ? matchedExisting.name : '';
-        const initCustomVal = matchedExisting ? '' : trimmedInit;
-
-        const selectOpts = [
-          `<option value="">-- 選擇現有耗材藥水 --</option>`,
-          ...chemSupplies.map(
-            (s) =>
-              `<option value="${escapeHtml(s.name)}" ${initSelectVal === s.name ? 'selected' : ''}>🧴 ${escapeHtml(s.name)}（剩 ${fmtQty(s.stock, s.unit)}${escapeHtml(s.unit)}）</option>`
-          ),
-        ].join('');
-
-        const catOpts = state.categories
-          .map(
-            (c) =>
-              `<option value="${escapeHtml(c)}" ${c === '藥水清潔' ? 'selected' : ''}>${escapeHtml(catLabel('sup', c))}</option>`
-          )
-          .join('');
-
-        const vehOpts = [
-          `<option value="shared" selected>🤝 全車共用</option>`,
-          ...state.vehicles.map(
-            (v) => `<option value="${escapeHtml(v.id)}">🚘 ${escapeHtml(v.plate)} 專用</option>`
-          ),
-        ].join('');
-
         const row = document.createElement('div');
         row.className = 'compound-row rounded-xl bg-[#121926] border border-slate-800 p-2.5 space-y-2 transition';
         row.innerHTML = `
           <div class="flex items-center gap-1.5">
-            <select class="comp-select flex-1 min-w-0 rounded-lg bg-[#090d16] border border-slate-700 px-2 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none">
-              ${selectOpts}
-            </select>
+            <select class="comp-select flex-1 min-w-0 rounded-lg bg-[#090d16] border border-slate-700 px-2 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none"></select>
             <input type="number" inputmode="numeric" min="1" step="1" value="${amount}" class="comp-amt w-16 rounded-lg bg-[#090d16] border border-slate-700 px-2 py-1.5 text-right text-xs font-normal text-white" />
             <span class="text-[11px] text-slate-400">ml</span>
             <button type="button" class="remove-comp-btn px-2 py-1 rounded-lg bg-rose-950/60 text-rose-300 text-xs font-bold hover:bg-rose-900/60" aria-label="刪除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
-          <div>
-            <input type="text" value="${escapeHtml(initCustomVal)}" placeholder="例：新藥水名稱（自動建檔）" class="comp-custom w-full rounded-lg bg-[#090d16] border border-slate-700/80 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
-          </div>
-          <div class="comp-existing-hint hidden px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] text-slate-300">
-            ✅ 已連結現有耗材庫藥水
-          </div>
-          <div class="comp-sync-box hidden pt-3 mt-1 border-t border-slate-800 space-y-2.5">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-300">
-              <input type="checkbox" checked class="comp-sync-chk w-4 h-4 rounded accent-teal-400" />
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="package-plus" class="w-3.5 h-3.5 shrink-0"></i><span>同步新增此藥水至耗材庫</span></span>
-            </label>
-            <div class="comp-sync-fields space-y-2.5">
-              <div>
-                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="car" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>歸屬車輛（專用 / 共用）</span></label>
-                <select class="comp-sync-veh w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-teal-300">${vehOpts}</select>
-              </div>
-              <div>
-                <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="tag" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>耗材分類</span></label>
-                <select class="comp-sync-cat w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs text-white">${catOpts}</select>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="package" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>目前庫存</span></label>
-                  <input type="number" inputmode="numeric" min="0" step="1" value="500" class="comp-sync-stock w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white" />
-                </div>
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="ruler" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單位</span></label>
-                  <div class="w-full rounded-xl bg-[#090d16] border border-slate-800 px-3 py-2 text-xs font-bold text-slate-300 select-none cursor-default" aria-label="單位固定為 ml">ml</div>
-                </div>
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="triangle-alert" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>警戒量</span></label>
-                  <input type="number" inputmode="numeric" min="0" step="1" value="150" class="comp-sync-threshold w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white" />
-                </div>
-                <div>
-                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1"><i data-lucide="droplet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>單次用量</span></label>
-                  <input type="number" inputmode="numeric" min="0" step="1" value="${amount}" class="comp-sync-default w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
         `;
-
         const selEl = row.querySelector('select.comp-select');
-        const customEl = row.querySelector('.comp-custom');
-        const amtEl = row.querySelector('.comp-amt');
-        const existingHint = row.querySelector('.comp-existing-hint');
-        const syncBox = row.querySelector('.comp-sync-box');
-        const syncChk = row.querySelector('.comp-sync-chk');
-        const syncFields = row.querySelector('.comp-sync-fields');
-        const syncDefaultInput = row.querySelector('.comp-sync-default');
-
+        selEl.innerHTML = recipeChemOptions(String(name || '').trim());
+        selEl.dataset.prevChem = selEl.value === '__new__' ? '' : selEl.value;
+        if (selEl.value === '__new__') selEl.value = '';
         const refreshRowState = () => {
-          const customVal = customEl.value.trim();
-          const selectVal = selEl.value.trim();
-          const effectiveName = customVal || selectVal;
-
-          if (!effectiveName) {
-            existingHint.classList.add('hidden');
-            syncBox.classList.add('hidden');
-          } else {
-            const existsInSupplies = state.supplies.some(
-              (s) => s.mode !== 'reusable' && s.name.trim().toLowerCase() === effectiveName.toLowerCase()
-            );
-            if (existsInSupplies) {
-              existingHint.classList.remove('hidden');
-              syncBox.classList.add('hidden');
-            } else {
-              existingHint.classList.add('hidden');
-              syncBox.classList.remove('hidden');
-              if (syncChk.checked) syncFields.classList.remove('hidden');
-              else syncFields.classList.add('hidden');
-            }
-          }
           validateCompoundDuplicates();
         };
-
+        row._refreshCompRow = refreshRowState;
         selEl.addEventListener('change', () => {
-          if (selEl.value) customEl.value = '';
+          if (selEl.value === '__new__') {
+            selEl.value = selEl.dataset.prevChem || '';
+            refreshRowState();
+            openRecipeNewSupply({ target: 'compound', row });
+            return;
+          }
+          selEl.dataset.prevChem = selEl.value;
           refreshRowState();
         });
-        customEl.addEventListener('input', () => {
-          if (customEl.value.trim()) selEl.value = '';
-          refreshRowState();
-        });
-        amtEl.addEventListener('input', () => {
-          const v = Math.max(0, Number(amtEl.value) || 0);
-          if (v > 0) syncDefaultInput.value = v;
-        });
-        syncChk.addEventListener('change', refreshRowState);
         row.querySelector('.remove-comp-btn').addEventListener('click', () => {
           row.remove();
           validateCompoundDuplicates();
         });
-
         list.appendChild(row);
         window.lucide?.createIcons();
         refreshRowState();
@@ -11890,7 +11841,6 @@ refresh();
         } else {
           document.getElementById('recipe-single-fields').classList.remove('hidden');
           document.getElementById('recipe-compound-fields').classList.add('hidden');
-          syncRecipeSyncSupplyUI();
         }
       }
 
@@ -11904,43 +11854,7 @@ refresh();
         document.getElementById('recipe-volume').value = existing ? existing.volume || 1000 : 1000;
         document.getElementById('recipe-gear').value = existing ? existing.gear || '' : '';
 
-        const chemSelect = document.getElementById('recipe-chemical-select');
-        const chemSupplies = state.supplies.filter((s) => s.mode !== 'reusable');
-        chemSelect.innerHTML =
-          `<option value="">-- 選擇現有藥水 --</option>` +
-          chemSupplies
-            .map(
-              (s) =>
-                `<option value="${escapeHtml(s.name)}" ${existing?.chemicalName === s.name ? 'selected' : ''}>🧴 ${escapeHtml(s.name)}</option>`
-            )
-            .join('');
-        document.getElementById('recipe-chemical-custom').value =
-          existing?.chemicalName && !chemSupplies.some((s) => s.name === existing.chemicalName)
-            ? existing.chemicalName
-            : '';
-
-        const syncCatSel = document.getElementById('recipe-sync-category');
-        if (syncCatSel) {
-          syncCatSel.innerHTML = state.categories
-            .map(
-              (c) =>
-                `<option value="${escapeHtml(c)}" ${c === '藥水清潔' ? 'selected' : ''}>${escapeHtml(catLabel('sup', c))}</option>`
-            )
-            .join('');
-        }
-        const syncVehSel = document.getElementById('recipe-sync-vehicle');
-        if (syncVehSel) {
-          syncVehSel.innerHTML = [
-            `<option value="shared" selected>🤝 全車共用</option>`,
-            ...state.vehicles.map(
-              (v) => `<option value="${escapeHtml(v.id)}">🚘 ${escapeHtml(v.plate)} 專用</option>`
-            ),
-          ].join('');
-        }
-        document.getElementById('recipe-sync-supply-chk').checked = true;
-        document.getElementById('recipe-sync-stock').value = 500;
-        document.getElementById('recipe-sync-threshold').value = 150;
-        updateRecipeSyncDefaultDose();
+        populateRecipeChemSelect(existing?.chemicalName || '');
 
         const kindVal = existing?.kind || 'single';
         document.querySelectorAll('input[name="recipe-kind"]').forEach((r) => {
@@ -12016,12 +11930,15 @@ refresh();
 
       function populateSupplyCategorySelect(selectedCat) {
         const catSelect = document.getElementById('supply-category');
-        catSelect.innerHTML = state.categories
-          .map(
-            (c) =>
-              `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(catLabel('sup', c))}</option>`
-          )
-          .join('');
+        catSelect.innerHTML =
+          state.categories
+            .map(
+              (c) =>
+                `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(catLabel('sup', c))}</option>`
+            )
+            .join('') + `<option value="__new_cat__">＋ 新增分類…</option>`;
+        catSelect.dataset.prevCat = catSelect.value === '__new_cat__' ? state.categories[0] || '' : catSelect.value;
+        if (catSelect.value === '__new_cat__') catSelect.value = catSelect.dataset.prevCat;
       }
 
       function syncSupplyCareType() {
@@ -12030,7 +11947,7 @@ refresh();
       }
       function openSupplyModal(supplyId, preset = null) {
         window.__supplyPreset = preset;
-        if (!preset) window.__careNewCtx = null;
+        if (!preset) { window.__careNewCtx = null; window.__recipeNewCtx = null; }
         const existing = supplyId ? state.supplies.find((s) => s.id === supplyId) : null;
         document.getElementById('supply-modal-title').textContent = existing ? '編輯耗材' : '新增耗材';
         document.getElementById('supply-id').value = existing ? existing.id : '';
@@ -12264,9 +12181,12 @@ amountEl.oninput();
 
       function populateToolCategorySelect(selectedCat) {
         const sel = document.getElementById('tool-category');
-        sel.innerHTML = state.toolCategories
-          .map((c) => `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(catLabel('tool', c))}</option>`)
-          .join('');
+        sel.innerHTML =
+          state.toolCategories
+            .map((c) => `<option value="${escapeHtml(c)}" ${c === selectedCat ? 'selected' : ''}>${escapeHtml(catLabel('tool', c))}</option>`)
+            .join('') + `<option value="__new_cat__">＋ 新增分類…</option>`;
+        sel.dataset.prevCat = sel.value === '__new_cat__' ? state.toolCategories[0] || '' : sel.value;
+        if (sel.value === '__new_cat__') sel.value = sel.dataset.prevCat;
         document.getElementById('tool-battery-fields').classList.toggle('hidden', sel.value !== electricToolCat());
       }
 
@@ -12474,10 +12394,10 @@ keepDeletedVehicleOption('tool-vehicle', toolOwnerId);
           slate: 'bg-slate-800 border-slate-700 text-slate-300',
         };
         const GBTN = {
-          teal: 'bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30',
-          emerald: 'bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30',
-          sky: 'bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30',
-          purple: 'bg-purple-500/20 text-purple-200 border border-purple-400/35 hover:bg-purple-500/30',
+          teal: 'bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35',
+          emerald: 'bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35',
+          sky: 'bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35',
+          purple: 'bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35',
         };
         const countChip = (n) =>
           `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-lg bg-slate-800 text-slate-300 tabular-nums">${n} 項</span>`;
@@ -12655,7 +12575,7 @@ const vehicleSection = secCard(
           countChip(state.categories.length),
           `<div class="flex flex-wrap gap-1.5">${categoriesHtml}</div>
            ${renameBox('cat')}
-           ${addForm('add-category-form', 'new-cat-name', '輸入新耗材分類名稱', 'purple', iconPickBtn('new-cat-name'))}`
+           ${addForm('add-category-form', 'new-cat-name', '例：輪框專用', 'purple', iconPickBtn('new-cat-name'))}`
         );
 
         const toolCatSection = secCard(
@@ -12666,7 +12586,7 @@ const vehicleSection = secCard(
           countChip(state.toolCategories.length),
           `<div class="flex flex-wrap gap-1.5">${toolCatsHtml}</div>
            ${renameBox('toolcat')}
-           ${addForm('add-toolcat-form', 'new-toolcat-name', '輸入新工具分類名稱', 'teal', iconPickBtn('new-toolcat-name'))}`
+           ${addForm('add-toolcat-form', 'new-toolcat-name', '例：清潔刷具', 'teal', iconPickBtn('new-toolcat-name'))}`
         );
 
         // 已停止追蹤的護理部位（之後有更新施作紀錄的視為已恢復，不列出）
@@ -12778,7 +12698,7 @@ const vehicleSection = secCard(
             .join('')}
            <div class="flex gap-2">
              ${iconPickBtn('prep-set-input', '選擇新項目的圖示')}
-             <input id="prep-set-input" type="text" maxlength="30" placeholder="例：帶收水毛巾" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white focus:border-teal-400 focus:outline-none" />
+             <input id="prep-set-input" type="text" maxlength="30" placeholder="例：帶收水毛巾" class="add-input min-w-0 flex-1 rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
              <button type="button" id="prep-set-add" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35">+ 新增</button>
            </div>`
         );
@@ -13526,11 +13446,14 @@ setCatIcon(iconKind, newName, carried);
         document.querySelectorAll('[data-close-modal]').forEach((btn) => {
           btn.addEventListener('click', async () => {
             const id = btn.dataset.closeModal;
-            if (id === 'log-modal' && logFormTouched && readLogForm() !== logFormSnapshot) {
+            if (id === 'log-modal' && !document.getElementById('log-edit-id').value && !window.__logDraftDisabled) flushLogDraft();
+            if (id === 'log-modal' && document.getElementById('log-edit-id').value && logFormTouched && readLogForm() !== logFormSnapshot) {
               const date = document.getElementById('log-date').value;
               if (!(await appAsk({ title: '⚠️ 放棄變更？', rows: [['📅 洗車日期', date || '未填']], note: '尚未儲存的內容會消失。', ok: '確定放棄', tone: 'rose' }))) return;
             }
             hideModal(id);
+            if (id === 'supply-modal') { window.__careNewCtx = null; window.__recipeNewCtx = null; }
+            if (id === 'log-modal' && state.activeTab === 'dashboard') render(); // 草稿提示即時更新
           });
         });
 
@@ -13538,8 +13461,17 @@ setCatIcon(iconKind, newName, carried);
         ['input', 'change', 'click'].forEach((type) =>
           document.getElementById('log-form').addEventListener(type, (e) => {
             if (!e.target.closest('[data-close-modal]')) logFormTouched = true;
+            if (!e.target.closest('[data-close-modal]') && e.target.id !== 'log-draft-discard') scheduleLogDraft();
           }, true)
         );
+        document.addEventListener('visibilitychange', () => { if (document.hidden) flushLogDraft(); });
+        document.getElementById('log-draft-discard').addEventListener('click', async () => {
+          const ok = await appAsk({ title: '捨棄草稿？', note: '草稿內容會刪除，表單回到預設值。', ok: '確定捨棄', tone: 'rose' });
+          if (!ok) return;
+          clearLogDraft();
+          openLogModal();
+          showToast('草稿已捨棄');
+        });
         document.getElementById('log-venue').addEventListener('change', updateLogVenueAndCardUI);
         document.getElementById('log-cost').addEventListener('input', updateLogVenueAndCardUI);
         document.getElementById('log-cost').addEventListener('input', updateLogCollapseSummaries);
@@ -14074,6 +14006,7 @@ bottle.left -= appliedAmt;
           saveState(STORAGE_KEYS.TOOLS, state.tools);
 
           hideModal('log-modal');
+          if (!oldLog && !window.__logDraftDisabled) clearLogDraft(); // 計時／排程帶入儲存不清保留中的草稿
           // 計時帶入的紀錄儲存成功才清計時；表單取消／確認框取消時計時保留，可再按結束
           if (!oldLog && window.__logFromTimer) { saveWashTimer(null); window.__logFromTimer = false; }
           if (skippedBeforeRenew.length > 0) {
@@ -14367,24 +14300,15 @@ bottle.left -= appliedAmt;
         );
         document.getElementById('add-compound-row-btn').addEventListener('click', () => addCompoundIngredientRow('', 50));
 
-        document.getElementById('recipe-chemical-custom').addEventListener('input', () => {
-          if (document.getElementById('recipe-chemical-custom').value.trim()) {
-            document.getElementById('recipe-chemical-select').value = '';
+        document.getElementById('recipe-chemical-select').addEventListener('change', (e) => {
+          const sel = e.target;
+          if (sel.value === '__new__') {
+            sel.value = sel.dataset.prevChem || '';
+            openRecipeNewSupply({ target: 'single' });
+            return;
           }
-          syncRecipeSyncSupplyUI();
+          sel.dataset.prevChem = sel.value;
         });
-        document.getElementById('recipe-chemical-select').addEventListener('change', () => {
-          if (document.getElementById('recipe-chemical-select').value) {
-            document.getElementById('recipe-chemical-custom').value = '';
-          }
-          syncRecipeSyncSupplyUI();
-        });
-        document.getElementById('recipe-sync-supply-chk').addEventListener('change', syncRecipeSyncSupplyUI);
-        document.getElementById('recipe-volume').addEventListener('input', updateRecipeSyncDefaultDose);
-        document.getElementById('recipe-ratio').addEventListener('input', updateRecipeSyncDefaultDose);
-        document.querySelectorAll('input[name="recipe-basis"]').forEach((r) =>
-          r.addEventListener('change', updateRecipeSyncDefaultDose)
-        );
 
         document.getElementById('recipe-form').addEventListener('submit', async (e) => {
           e.preventDefault();
@@ -14411,7 +14335,6 @@ bottle.left -= appliedAmt;
           }
 
           let payload = { id: id || `rec-${Date.now()}`, name, kind, gear };
-          let createdSuppliesCount = 0;
 
           if (kind === 'compound') {
             if (validateCompoundDuplicates()) {
@@ -14420,96 +14343,25 @@ bottle.left -= appliedAmt;
             }
 
             const ingredients = [];
-            let suppliesChanged = false;
-
             document.querySelectorAll('#compound-ingredients-list .compound-row').forEach((row) => {
-              const customName = row.querySelector('.comp-custom')?.value.trim() || '';
               const selectName = row.querySelector('select.comp-select')?.value.trim() || '';
-              const iName = customName || selectName;
+              const iName = selectName === '__new__' ? '' : selectName;
               const iAmt = Math.max(0, Number(row.querySelector('.comp-amt')?.value) || 0);
-
-              if (iName && iAmt > 0) {
-                ingredients.push({ name: iName, amount: iAmt });
-
-                const existsInSupplies = state.supplies.some(
-                  (s) => s.mode !== 'reusable' && s.name.trim().toLowerCase() === iName.toLowerCase()
-                );
-                const syncChk = row.querySelector('.comp-sync-chk');
-                if (!existsInSupplies && syncChk?.checked) {
-                  const catVal = row.querySelector('select.comp-sync-cat')?.value || state.categories[0] || '藥水清潔';
-                  const vehVal = row.querySelector('select.comp-sync-veh')?.value || 'shared';
-                  const stockVal = Math.max(0, Number(row.querySelector('.comp-sync-stock')?.value) || 0);
-                  const thresholdVal = Math.max(0, Number(row.querySelector('.comp-sync-threshold')?.value) || 0);
-                  const defaultUseVal = Math.max(0, Number(row.querySelector('.comp-sync-default')?.value) || iAmt);
-
-                  state.supplies.push({
-                    id: `sup-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-                    name: iName,
-                    category: catVal,
-                    vehicleId: vehVal,
-                    mode: 'quantity',
-                    stock: stockVal,
-                    unit: 'ml',
-                    threshold: thresholdVal,
-                    defaultUse: defaultUseVal,
-                    usageByVehicle: {},
-                    unitCost: null,
-                  });
-                  suppliesChanged = true;
-                  createdSuppliesCount++;
-                }
-              }
+              if (iName && iAmt > 0) ingredients.push({ name: iName, amount: iAmt });
             });
-
             if (ingredients.length === 0) {
               showToast('請至少加入一種藥水成分與用量', 'error');
               return;
             }
 
-            if (suppliesChanged) {
-              saveState(STORAGE_KEYS.SUPPLIES, state.supplies);
-            }
-
             payload.ingredients = ingredients;
             payload.waterAmount = Math.max(0, Number(document.getElementById('recipe-compound-water').value) || 0);
           } else {
-            const customChem = document.getElementById('recipe-chemical-custom').value.trim();
             const selectChem = document.getElementById('recipe-chemical-select').value;
-            const chemicalName = customChem || selectChem;
-            payload.chemicalName = chemicalName;
+            payload.chemicalName = selectChem === '__new__' ? '' : selectChem;
             payload.basis = document.querySelector('input[name="recipe-basis"]:checked')?.value || 'total';
             payload.ratio = Math.max(0.1, Number(document.getElementById('recipe-ratio').value) || 9);
             payload.volume = Math.max(1, Number(document.getElementById('recipe-volume').value) || 1000);
-
-            if (chemicalName) {
-              const existsInSupplies = state.supplies.some(
-                (s) => s.mode !== 'reusable' && s.name.trim().toLowerCase() === chemicalName.toLowerCase()
-              );
-              const shouldSyncSupply = document.getElementById('recipe-sync-supply-chk')?.checked;
-              if (!existsInSupplies && shouldSyncSupply) {
-                const syncCat = document.getElementById('recipe-sync-category')?.value || state.categories[0] || '藥水清潔';
-                const syncVeh = document.getElementById('recipe-sync-vehicle')?.value || 'shared';
-                const syncStock = Math.max(0, Number(document.getElementById('recipe-sync-stock')?.value) || 0);
-                const syncThreshold = Math.max(0, Number(document.getElementById('recipe-sync-threshold')?.value) || 0);
-                const syncDefaultUse = Math.max(0, Number(document.getElementById('recipe-sync-default-use')?.value) || 0);
-
-                state.supplies.push({
-                  id: `sup-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
-                  name: chemicalName,
-                  category: syncCat,
-                  vehicleId: syncVeh,
-                  mode: 'quantity',
-                  stock: syncStock,
-                  unit: 'ml',
-                  threshold: syncThreshold,
-                  defaultUse: syncDefaultUse,
-                  usageByVehicle: {},
-                  unitCost: null,
-                });
-                saveState(STORAGE_KEYS.SUPPLIES, state.supplies);
-                createdSuppliesCount++;
-              }
-            }
           }
 
           if (id) state.recipes = state.recipes.map((r) => (r.id === id ? payload : r));
@@ -14517,11 +14369,7 @@ bottle.left -= appliedAmt;
           saveState(STORAGE_KEYS.RECIPES, state.recipes);
           hideModal('recipe-modal');
 
-          if (createdSuppliesCount > 0) {
-            showToast(`已儲存配方「${name}」，並同步新增 ${createdSuppliesCount} 項新藥水至耗材庫`);
-          } else {
-            showToast(`藥水配方「${name}」已儲存`);
-          }
+          showToast(`藥水配方「${name}」已儲存`);
 
           if (fromLog) {
             const currentSelected = new Set(
@@ -14616,12 +14464,11 @@ bottle.left -= appliedAmt;
         document.getElementById('supply-duration-unit')?.addEventListener('change', clampSupplyLimits);
         document.getElementById('supply-start-date')?.addEventListener('change', updateSupplyFormPreview);
 
-        document.getElementById('supply-modal-manage-cat-btn').addEventListener('click', () => {
-          document.getElementById('supply-new-cat-box').classList.remove('hidden');
-          document.getElementById('supply-new-cat-input').focus();
-        });
         document.getElementById('supply-new-cat-cancel').addEventListener('click', () => {
           document.getElementById('supply-new-cat-box').classList.add('hidden');
+          const sel = document.getElementById('supply-category');
+          sel.value = sel.dataset.prevCat || state.categories[0] || '';
+          syncSupplyCareType();
         });
         document.getElementById('supply-new-cat-confirm').addEventListener('click', () => {
           const val = document.getElementById('supply-new-cat-input').value.trim();
@@ -14631,12 +14478,24 @@ bottle.left -= appliedAmt;
             saveState(STORAGE_KEYS.CATEGORIES, state.categories);
           }
           populateSupplyCategorySelect(val);
+          syncSupplyCareType();
           document.getElementById('supply-new-cat-input').value = '';
           document.getElementById('supply-new-cat-box').classList.add('hidden');
           showToast(`已新增耗材分類「${val}」`);
         });
 
-        document.getElementById('supply-category').addEventListener('change', syncSupplyCareType);
+        document.getElementById('supply-category').addEventListener('change', (e) => {
+          const sel = e.target;
+          if (sel.value === '__new_cat__') {
+            sel.value = sel.dataset.prevCat || state.categories[0] || '';
+            document.getElementById('supply-new-cat-box').classList.remove('hidden');
+            document.getElementById('supply-new-cat-input').focus();
+          } else {
+            sel.dataset.prevCat = sel.value;
+            document.getElementById('supply-new-cat-box').classList.add('hidden');
+          }
+          syncSupplyCareType();
+        });
         document.getElementById('supply-form').addEventListener('submit', async (e) => {
           e.preventDefault();
           const id = document.getElementById('supply-id').value;
@@ -14768,6 +14627,20 @@ bottles: prev?.bottles || [],
             syncCareSupplies();
             renderLogCare();
           }
+          if (!id && window.__recipeNewCtx && document.getElementById('recipe-modal') && !document.getElementById('recipe-modal').classList.contains('hidden')) {
+            const ctx = window.__recipeNewCtx;
+            window.__recipeNewCtx = null;
+            // 配方表單全程留在下層未關閉，已填內容不動；只更新藥水下拉並自動選取新耗材
+            populateRecipeChemSelect(ctx.target === 'single' ? payload.name : document.getElementById('recipe-chemical-select').value);
+            document.querySelectorAll('#compound-ingredients-list .compound-row').forEach((row) => {
+              const sel = row.querySelector('select.comp-select');
+              const keep = ctx.target === 'compound' && ctx.row === row ? payload.name : sel.value;
+              sel.innerHTML = recipeChemOptions(keep);
+              sel.dataset.prevChem = sel.value === '__new__' ? '' : sel.value;
+              if (sel.value === '__new__') sel.value = '';
+              row._refreshCompRow?.();
+            });
+          }
         });
 
         // Modal 7: 補貨表單
@@ -14835,14 +14708,22 @@ bottles: prev?.bottles || [],
 
         // Modal 8: 工具管理表單
         document.getElementById('tool-category').addEventListener('change', (e) => {
-          document.getElementById('tool-battery-fields').classList.toggle('hidden', e.target.value !== electricToolCat());
-        });
-        document.getElementById('tool-modal-manage-cat-btn').addEventListener('click', () => {
-          document.getElementById('tool-new-cat-box').classList.remove('hidden');
-          document.getElementById('tool-new-cat-input').focus();
+          const sel = e.target;
+          if (sel.value === '__new_cat__') {
+            sel.value = sel.dataset.prevCat || state.toolCategories[0] || '';
+            document.getElementById('tool-new-cat-box').classList.remove('hidden');
+            document.getElementById('tool-new-cat-input').focus();
+          } else {
+            sel.dataset.prevCat = sel.value;
+            document.getElementById('tool-new-cat-box').classList.add('hidden');
+          }
+          document.getElementById('tool-battery-fields').classList.toggle('hidden', sel.value !== electricToolCat());
         });
         document.getElementById('tool-new-cat-cancel').addEventListener('click', () => {
           document.getElementById('tool-new-cat-box').classList.add('hidden');
+          const sel = document.getElementById('tool-category');
+          sel.value = sel.dataset.prevCat || state.toolCategories[0] || '';
+          document.getElementById('tool-battery-fields').classList.toggle('hidden', sel.value !== electricToolCat());
         });
         document.getElementById('tool-new-cat-confirm').addEventListener('click', () => {
           const val = document.getElementById('tool-new-cat-input').value.trim();
