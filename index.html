@@ -12,7 +12,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 視窗標題 16；頁面／卡片／區塊標題 14
 - 資料、按鈕、標籤、輸入框（含提示字）、下拉選項 12；輔助說明 11
 - 彈窗底部按鈕、稀釋計算機輸入 14
-- 例外：儀表板大數字保留；主 CTA「記錄本次洗車」14 粗體；底部導覽標籤 11
+- 例外：儀表板大數字保留；主 CTA「完整記錄／快速記錄／開始計時」14 粗體；底部導覽標籤 11
 
 【次數與跳轉】
 - 洗車次數、平均每次（含場地排行）不含內裝清潔；花費全部計入
@@ -32,7 +32,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - normal：輸入框文字、下拉選單、輔助說明
 
 【顏色】
-- 紫＝操作（儲存實心，其他半透明）；青綠＝標題圖示、選取中
+- 紫＝操作（儲存實心，其他半透明）；青綠＝標題圖示、選取中、計時器（按鈕、卡框、計時數字）
 - 灰＝取消、唯讀、一般狀態；琥珀＝不足需處理；淡黃＝即將到期
 - 紅＝過期、故障、達上限、刪除（例外：紫外線危險級 11 起）；綠只用於「適合」、工具正常這類標示
 - 耗材狀態：正常＝灰字（進度條青綠）；工具狀態：正常綠、故障紅；字、邊框、進度條同色
@@ -75,7 +75,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 清單列、提醒列 上下 6（非滿寬的列）
 - 迷你鈕（儲值、基準、現在、換新歸零、管理車輛）4／8
 - 排序上下鈕 32×32
-- 例外：底部導覽、記錄本次洗車、套用上次紀錄、天氣日期／時段、儀表板提醒卡、下拉選項
+- 例外：底部導覽、完整記錄／快速記錄／開始計時、套用上次紀錄、天氣日期／時段、儀表板提醒卡、下拉選項
 
 【版面】
 - 新增列固定在下方：🏷️（圖示 16）＋輸入框（高 36）＋「＋新增」
@@ -143,7 +143,8 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 欄位順序：紀錄、排程＝車輛→日期→場地→類型→項目；耗材、工具＝名稱→歸屬→分類
 - 下拉新增統一放最後一項「＋ 新增○○…」（耗材／工具分類、藥水配方選耗材、護理產品）：選了展開輸入列或跳新增表單，新增後自動選取；取消回到原選擇；舊紀錄／舊配方不在清單的名稱保留為選項；選耗材的下拉選項帶庫存「名稱（庫存 x 單位）」，不另放已連結徽章
 - 必填：一般欄位用瀏覽器內建提示；特殊條件用錯誤訊息；標籤提醒用「必填／選填」成對灰標籤（同字級圓角，顏色照語意不另用警示色），全 App 表單一致（新增列不疊標籤）；可收合卡以摘要 chip 表示未選／未填、不疊標籤；「選填」只標容易誤以為必填者，有預設值／單選欄位不標
-- 紀錄表單：費用與付款卡在工具卡後、洗後天氣前、預設展開（其餘卡預設收合）；每次儲存（新增與編輯）都跳摘要確認（車輛・場地／日期・費用／已選耗材項數／耗時），扣款與警告併入同一框，取消回表單不扣任何東西
+- 快速記錄：儀表板完整記錄／快速記錄／開始計時三鈕等寬（計時中第三鈕只顯示時間）；快速表單只填車輛、日期、場地、洗車時間（耗時）、費用與付款（儲值卡花費／洗後餘額兩欄互推），順序照完整表單，不勾耗材不扣庫存，紀錄標記 quick:true、歷史顯示待補耗材，編輯補耗材後清除標記，舊備份 quick 預設 false；計時中按完整或快速記錄都帶入耗時，儲存成功才清計時
+- 紀錄表單：費用與付款卡在工具卡後、洗後天氣前、預設展開（其餘卡預設收合）；每次儲存（新增與編輯）都跳摘要確認（車輛・場地／日期・費用／已選耗材項數／耗時），扣款與警告併入同一框，取消回表單不扣任何東西；儲值卡付款時花費與洗後餘額兩欄並列（比照耗材用量／剩量，填一邊另一邊依洗前餘額自動推算、以最後輸入為準，編輯時洗前含本筆退回），洗後比洗前多警告確認、花費以 0 計且餘額不自動增加，現金／無儲值場地只顯示花費單欄，兩欄值與推算來源進草稿
 - 儲存後：彈窗表單關閉；設定裡的新增列留在原畫面
 - 排序：紀錄新到舊；耗材、工具卡片需處理的在前；紀錄表單耗材本車在前、再列共用
 
@@ -187,6 +188,7 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 編輯紀錄：先還原舊紀錄的扣款與庫存，再套用新的
 - 改到扣款、庫存、次數時，新增、編輯、刪除都要測
 - 扣庫存超過剩量：只扣到 0，並提醒補貨
+- 耗材警戒判斷（容量型）：以庫存＋攜帶瓶原液量（稀釋瓶依比例換算、已過期不計）與警戒量比，卡片／徽章／儀表板／篩選／排序／配方同一判斷；顯示庫存數字仍為庫存本身，次數型不變
 - 實際扣減量：儲值扣款存 appliedCost、耗材扣減存 applied，編輯／刪除只退實際扣到的量；舊紀錄無此欄位時以全額回補（舊資料限制，餘額／庫存曾不足者可能多退）
 - 攜帶瓶「剩量」欄（選填、只在新增紀錄，兩框左邊標「用量」「剩量」，瓶子下拉在卡片下方佔整列）：本次用量＝原剩量－填的剩量；大於原剩量時不儲存，提示先裝滿或校正；切換瓶子時清空剩量、用量帶入新瓶單次用量
 - 刪除車輛：舊紀錄保留車牌，註明已刪除
@@ -213,7 +215,6 @@ Car Wash Pro V5 樣式與協作規則（之後所有修改都要照這份；規�
 - 淋雨校正第三步：小幅調整降雨權重（上限 ±15%、設定頁可關閉）
 - 洗車指數扣分權重檢視、雨後路面扣分與實際路況比對
 之後處理（等試用回饋再決定）
-- 快速記錄模式
 - 設定頁長度／備份區上移（暫緩）、護理預設天數
 待決定
 - 空氣品質／沙塵提醒
@@ -411,12 +412,12 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
     </nav>
 
     <!-- ==================== MODAL 1: 新增 / 修改洗車紀錄 ==================== -->
-    <div id="log-modal" role="dialog" aria-modal="true" aria-label="記錄本次洗車" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+    <div id="log-modal" role="dialog" aria-modal="true" aria-label="完整記錄" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
       <div class="w-full max-w-md bg-[#121926] border border-slate-700/80 rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl">
         <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
           <h2 id="log-modal-title" class="text-base font-bold text-white flex items-center gap-2">
             <span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i></span>
-            <span>記錄本次洗車</span>
+            <span>完整記錄</span>
           </h2>
           <button type="button" data-close-modal="log-modal" aria-label="關閉" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
             <i data-lucide="x" class="w-5 h-5"></i>
@@ -607,9 +608,19 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
               </h3>
               <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="banknote" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>本次洗車花費 (NT$)</span></label>
-              <input id="log-cost" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-28 rounded-xl bg-[#121926] border border-slate-700 px-3 py-1.5 text-right text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+            <div>
+              <div id="log-cost-grid" class="flex items-center justify-between gap-2">
+                <div id="log-cost-cell" class="contents">
+                  <label id="log-cost-label" class="flex items-center gap-1.5 text-xs font-medium text-slate-300 min-h-[22px]"><i data-lucide="banknote" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>本次洗車花費 (NT$)</span></label>
+                  <input id="log-cost" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-28 rounded-xl bg-[#121926] border border-slate-700 px-3 py-1.5 text-right text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+                </div>
+                <div id="log-balance-col" class="hidden min-w-0">
+                  <label id="log-balance-label" class="flex items-center gap-1.5 text-xs font-medium text-slate-300 min-h-[22px] mb-1"><i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗後餘額 (NT$)</span></label>
+                  <input id="log-balance-after" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-full rounded-xl bg-[#121926] border border-slate-700 px-3 py-1.5 text-right text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+                </div>
+              </div>
+              <div id="log-balance-hint" class="hidden text-[11px] text-slate-400 mt-1"></div>
+              <div id="log-balance-derived" class="hidden text-[11px] mt-1"></div>
             </div>
             <div>
               <div class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="credit-card" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>付款方式</span></div>
@@ -705,6 +716,99 @@ details[open] > summary .wd-arr { display: inline-block; transform: rotate(180de
             <button type="submit" id="log-submit-btn" class="w-full py-2.5 rounded-xl font-bold text-white bg-purple-500 hover:bg-purple-400 transition shadow-lg">
             儲存洗車紀錄
           </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 1Q: 快速記錄 ==================== -->
+    <div id="quick-log-modal" role="dialog" aria-modal="true" aria-label="快速記錄" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-0 sm:p-4">
+      <div class="w-full max-w-md bg-[#121926] border border-slate-700/80 rounded-t-3xl sm:rounded-2xl max-h-[90vh] flex flex-col shadow-2xl">
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800">
+          <h2 class="text-base font-bold text-white flex items-center gap-2">
+            <span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="zap" class="w-3.5 h-3.5"></i></span>
+            <span>快速記錄</span>
+          </h2>
+          <button type="button" data-close-modal="quick-log-modal" aria-label="關閉" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="quick-log-form" class="p-4 overflow-y-auto space-y-2.5 text-sm">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1 min-h-[22px]"><i data-lucide="car" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車車輛</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
+              <select id="quick-vehicle" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1 min-h-[22px]"><i data-lucide="calendar" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車日期</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">必填</span></label>
+              <input id="quick-date" type="date" required class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+            </div>
+          </div>
+          <div>
+            <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 mb-1 min-h-[22px]"><i data-lucide="map-pin" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車場地</span><span class="ml-auto shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span></label>
+            <select id="quick-venue" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-3 py-2 text-xs font-normal text-white focus:border-teal-400 focus:outline-none"></select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <span class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="clock" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗車時間</span></span>
+              <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="flex items-center text-xs font-medium text-slate-300 mb-1 min-h-[22px]" for="quick-duration-hours">小時</label>
+                <input id="quick-duration-hours" type="number" inputmode="numeric" min="0" max="168" step="1" placeholder="0" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+              </div>
+              <div>
+                <label class="flex items-center text-xs font-medium text-slate-300 mb-1 min-h-[22px]" for="quick-duration-mins">分鐘</label>
+                <input id="quick-duration-mins" type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0" class="w-full rounded-xl bg-[#090d16] border border-slate-700/80 px-2.5 py-2 text-xs font-normal text-white placeholder-slate-500 focus:border-teal-400 focus:outline-none" />
+              </div>
+            </div>
+          </div>
+          <section class="rounded-2xl bg-[#090d16]/60 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <h3 class="min-w-0 flex-1 text-sm font-bold text-white flex items-center gap-2">
+                <span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="wallet" class="w-3.5 h-3.5"></i></span>
+                <span class="min-w-0 truncate">費用與付款</span>
+              </h3>
+              <span class="shrink-0 text-[11px] font-semibold px-2 py-0.5 rounded-lg border bg-slate-500/15 text-slate-300 border-slate-500/30 whitespace-nowrap">選填</span>
+            </div>
+            <div>
+              <div id="quick-cost-grid" class="flex items-center justify-between gap-2">
+                <div id="quick-cost-cell" class="contents">
+                  <label id="quick-cost-label" class="flex items-center gap-1.5 text-xs font-medium text-slate-300 min-h-[22px]"><i data-lucide="banknote" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>本次洗車花費 (NT$)</span></label>
+                  <input id="quick-cost" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-28 rounded-xl bg-[#121926] border border-slate-700 px-3 py-1.5 text-right text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+                </div>
+                <div id="quick-balance-col" class="hidden min-w-0">
+                  <label class="flex items-center gap-1.5 text-xs font-medium text-slate-300 min-h-[22px] mb-1"><i data-lucide="wallet" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>洗後餘額 (NT$)</span></label>
+                  <input id="quick-balance-after" type="number" inputmode="numeric" min="0" step="1" placeholder="0" class="w-full rounded-xl bg-[#121926] border border-slate-700 px-3 py-1.5 text-right text-xs font-normal text-white focus:border-teal-400 focus:outline-none" />
+                </div>
+              </div>
+              <div id="quick-balance-hint" class="hidden text-[11px] text-slate-400 mt-1"></div>
+              <div id="quick-balance-derived" class="hidden text-[11px] mt-1"></div>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-medium text-slate-300"><i data-lucide="credit-card" class="w-3.5 h-3.5 shrink-0 text-slate-400"></i><span>付款方式</span></div>
+              <div class="text-[11px] text-slate-400 mt-1 mb-1">選擇儲值卡將自動扣除場地餘額</div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="group flex items-center gap-2 p-2.5 rounded-xl bg-[#121926] border border-slate-700/80 cursor-pointer has-[:checked]:border-teal-400 has-[:checked]:bg-teal-400/15 transition">
+                  <input type="radio" name="quick-payment" value="cash" checked class="accent-teal-400 w-3.5 h-3.5" />
+                  <span class="text-xs font-semibold text-white group-has-[:checked]:text-teal-300">💵 現金 / 投幣</span>
+                </label>
+                <label class="group flex items-center gap-2 p-2.5 rounded-xl bg-[#121926] border border-slate-700/80 cursor-pointer has-[:checked]:border-teal-400 has-[:checked]:bg-teal-400/15 transition">
+                  <input type="radio" name="quick-payment" value="card" class="accent-teal-400 w-3.5 h-3.5" />
+                  <div class="min-w-0">
+                    <div class="text-xs font-semibold text-white group-has-[:checked]:text-teal-300">💳 場地儲值卡</div>
+                    <div id="quick-card-balance-label" class="text-[11px] text-slate-400 truncate">餘額：$0</div>
+                  </div>
+                </label>
+              </div>
+              <div id="quick-card-warning" class="hidden mt-1 text-[11px] text-amber-300 font-medium"></div>
+            </div>
+          </section>
+          <div class="text-[11px] text-amber-300 leading-snug">耗材未勾選，不會扣庫存；之後可在歷史編輯補填。</div>
+          <div class="sticky -bottom-4 z-10 -mx-4 !-mb-4 px-4 pt-2.5 pb-4 bg-[#121926] border-t border-slate-800 grid grid-cols-2 gap-2">
+            <button type="button" data-close-modal="quick-log-modal" class="py-2.5 rounded-xl font-semibold text-slate-200 bg-slate-800 hover:bg-slate-700">取消</button>
+            <button type="submit" class="w-full py-2.5 rounded-xl font-bold text-white bg-purple-500 hover:bg-purple-400 transition shadow-lg">儲存快速記錄</button>
           </div>
         </form>
       </div>
@@ -2026,7 +2130,7 @@ ${optCount > 10 ? '<div class="p-2 border-b border-slate-800"><div class="relati
         document.addEventListener('DOMContentLoaded', schedule);
         schedule();
       })();
-      const APP_VERSION = '2027.01.01.9';
+      const APP_VERSION = '2027.01.02.3';
       const STORAGE_KEYS = {
         VEHICLES: 'cwp_v01_vehicles',
         ACTIVE_VEHICLE: 'cwp_v01_active_vehicle',
@@ -2513,12 +2617,34 @@ function evaluateReusableLifecycle(sup) {
         return amt * uc;
       }
 
+      // 警戒判斷含攜帶瓶：容量型以（庫存＋瓶內原液量）與警戒量比，顯示庫存數字不變
+      // 稀釋瓶剩量依比例換算原液、原液瓶照量，瓶內 ml 換算耗材單位（ml／L，其餘單位不計）；已過期稀釋液不計
+      function bottleConcentrateQty(sup) {
+        if (!sup || sup.mode === 'reusable') return 0;
+        if (sup.unit !== 'ml' && sup.unit !== 'L') return 0;
+        let ml = 0;
+        (sup.bottles || []).forEach((b) => {
+          if (!b || bottleStatus(b).expired) return;
+          let left = Math.max(0, Number(b.left) || 0);
+          if (b.kind === 'dil') left /= (Number(b.ratio) || 0) + 1;
+          ml += left;
+        });
+        return sup.unit === 'L' ? ml / 1000 : ml;
+      }
+      function supplyEffectiveStock(sup) {
+        return (Number(sup.stock) || 0) + bottleConcentrateQty(sup);
+      }
+      function isSupplyLowStock(sup) {
+        return supplyEffectiveStock(sup) <= Number(sup.threshold);
+      }
+
       function getSupplyAlertStatus(sup) {
         const alerts = [];
 (sup.bottles || []).forEach((b) => { const bs = bottleStatus(b); bs.alerts.forEach((t) => { const ex = t === '稀釋液已過期'; alerts.push({ type: ex ? 'bottleExpired' : 'bottle', label: `${bottleName(b)} ${t}`, tone: ex ? 'rose' : 'amber' }); }); });
         (sup.bottles || []).forEach((b) => { if (bottleStatus(b).near) alerts.push({ type: 'near', src: 'bottle', label: `${bottleName(b)} 稀釋液即將過期`, tone: 'yellow' }); });
-        if (Number(sup.stock) <= Number(sup.threshold)) {
-          alerts.push({ type: 'stock', label: `${sup.bottles?.length ? '需購買' : '庫存不足'}（剩 ${fmtQty(sup.stock, sup.unit)}${sup.unit}）`, tone: 'amber' });
+        if (isSupplyLowStock(sup)) {
+          const bottleQty = bottleConcentrateQty(sup);
+          alerts.push({ type: 'stock', label: bottleQty > 0 ? `需購買（含瓶內剩 ${fmtQty(supplyEffectiveStock(sup), sup.unit)}${sup.unit}）` : `${sup.bottles?.length ? '需購買' : '庫存不足'}（剩 ${fmtQty(sup.stock, sup.unit)}${sup.unit}）`, tone: 'amber' });
         }
         if (sup.mode !== 'reusable') {
           const qe = getQuantityExpiry(sup);
@@ -2641,6 +2767,7 @@ function evaluateReusableLifecycle(sup) {
         if (d < 0) return [];
         const out = [];
         if (isRainPendingLog(l)) out.push('未填洗後淋雨');
+        if (l.quick && d <= 30) out.push('快速記錄待補耗材');
         if (d <= 30) {
           const si = logStockIssues(l);
           if (si.care.length) out.push('護理產品未扣庫存');
@@ -3133,7 +3260,7 @@ function evaluateReusableLifecycle(sup) {
         // 第一次開啟先不塞範例，等使用者在選擇彈窗決定（見 applyFirstRunChoice）
         vehicles: isFirstRun ? [] : loadState(STORAGE_KEYS.VEHICLES, []),
         activeVehicleId: loadState(STORAGE_KEYS.ACTIVE_VEHICLE, 'all'),
-        logs: (isFirstRun ? [] : loadState(STORAGE_KEYS.LOGS, [])).map((l) => ({ ...l, startTime: normalizeTimeHM(l.startTime), endTime: normalizeTimeHM(l.endTime), durationMin: normalizeDurationMin(l.durationMin) ?? logDurMin(normalizeTimeHM(l.startTime), normalizeTimeHM(l.endTime)) })),
+        logs: (isFirstRun ? [] : loadState(STORAGE_KEYS.LOGS, [])).map((l) => ({ ...l, quick: l.quick === true, startTime: normalizeTimeHM(l.startTime), endTime: normalizeTimeHM(l.endTime), durationMin: normalizeDurationMin(l.durationMin) ?? logDurMin(normalizeTimeHM(l.startTime), normalizeTimeHM(l.endTime)) })),
         venues: isFirstRun ? [] : loadState(STORAGE_KEYS.VENUES, []).map((v) => ({ ...v, lat: normCoord(v.lat, 90), lon: normCoord(v.lon, 180) })),
         recipes: isFirstRun ? [] : loadState(STORAGE_KEYS.RECIPES, []),
         supplies: (isFirstRun ? [] : loadState(STORAGE_KEYS.SUPPLIES, [])).map((sup) => ({ ...sup, unitCost: normUnitCost(sup.unitCost) })),
@@ -5245,7 +5372,7 @@ sel.value = v.id;
         const el = document.getElementById('wash-timer-elapsed');
         if (el) el.textContent = txt;
         const btn = document.getElementById('wash-timer-btn-label');
-        if (btn) btn.textContent = `計時中 ${txt}`;
+        if (btn) btn.textContent = txt;
       }
       function ensureWashTimerTick() {
         const t = loadWashTimer();
@@ -5283,7 +5410,7 @@ sel.value = v.id;
         render();
       }
       // 結束並記錄：超過 4 小時先確認帶入／不帶入／繼續計時；表單取消不儲存時計時保留
-      async function finishWashTimer() {
+      async function finishWashTimer(target = 'full') {
         const t = loadWashTimer();
         if (!t) return;
         const elapsedMs = washTimerElapsedMs(t);
@@ -5302,11 +5429,186 @@ sel.value = v.id;
           bring = r === 'bring';
         }
         const start = new Date(t.startedAt);
-        openLogModal(null, null, {
+        const prefill = {
           date: formatDateObj(start),
           startTime: `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`,
           durationMin: bring ? Math.max(1, Math.round(elapsedMs / 60000)) : null,
+        };
+        if (target === 'quick') openQuickLog(prefill);
+        else openLogModal(null, null, prefill);
+      }
+
+      // ==================== 快速記錄（只填車輛／日期／場地／費用／耗時，不扣耗材） ====================
+      let quickCostSource = 'cost';
+      function quickBalanceCalc() {
+        const venue = state.venues.find((v) => v.id === document.getElementById('quick-venue').value);
+        const payMode = document.querySelector('input[name="quick-payment"]:checked')?.value || 'cash';
+        if (!venue || !venueTopupEnabled(venue) || payMode !== 'card') return null;
+        const base = Number.isFinite(Number(venue.balance)) ? Number(venue.balance) : 0;
+        const r2 = (n) => Math.round(n * 100) / 100;
+        if (quickCostSource === 'balance') {
+          const raw = document.getElementById('quick-balance-after').value;
+          if (raw === '') return { base, after: null, cost: null, over: 0, source: 'balance' };
+          const after = Number(raw);
+          if (!Number.isFinite(after) || after < 0) return { base, after: null, cost: null, over: 0, invalid: 'balance', source: 'balance' };
+          return { base, after, cost: r2(Math.max(0, base - after)), over: r2(Math.max(0, after - base)), source: 'balance' };
+        }
+        const raw = document.getElementById('quick-cost').value;
+        if (raw === '') return { base, after: null, cost: null, over: 0, source: 'cost' };
+        const cost = Number(raw);
+        if (!Number.isFinite(cost) || cost < 0) return { base, after: null, cost: null, over: 0, invalid: 'cost', source: 'cost' };
+        return { base, after: r2(base - cost), cost, over: 0, source: 'cost' };
+      }
+      function updateQuickVenueUI() {
+        const venue = state.venues.find((v) => v.id === document.getElementById('quick-venue').value);
+        const payMode = document.querySelector('input[name="quick-payment"]:checked')?.value || 'cash';
+        const cardRadio = document.querySelector('input[name="quick-payment"][value="card"]');
+        const balLabel = document.getElementById('quick-card-balance-label');
+        const warnEl = document.getElementById('quick-card-warning');
+        const hasTopUp = Boolean(venue && venueTopupEnabled(venue));
+        const bal = venue && Number.isFinite(Number(venue.balance)) ? Number(venue.balance) : 0;
+        if (!venue) balLabel.textContent = '請先選擇場地';
+        else if (!hasTopUp) balLabel.textContent = '此場地無儲值功能';
+        else balLabel.textContent = `目前餘額：${fmtMoney(bal)}`;
+        if (cardRadio) {
+          cardRadio.disabled = Boolean(venue && !hasTopUp);
+          if (cardRadio.disabled && cardRadio.checked) document.querySelector('input[name="quick-payment"][value="cash"]').checked = true;
+        }
+        const show = Boolean(hasTopUp && (document.querySelector('input[name="quick-payment"]:checked')?.value || 'cash') === 'card');
+        const grid = document.getElementById('quick-cost-grid');
+        const cell = document.getElementById('quick-cost-cell');
+        const col = document.getElementById('quick-balance-col');
+        const costEl = document.getElementById('quick-cost');
+        const balEl = document.getElementById('quick-balance-after');
+        const hintEl = document.getElementById('quick-balance-hint');
+        const derivedEl = document.getElementById('quick-balance-derived');
+        grid.className = show ? 'grid grid-cols-2 gap-2.5 items-start' : 'flex items-center justify-between gap-2';
+        cell.className = show ? 'min-w-0' : 'contents';
+        document.getElementById('quick-cost-label').classList.toggle('mb-1', show);
+        costEl.classList.toggle('w-full', show);
+        costEl.classList.toggle('w-28', !show);
+        col.classList.toggle('hidden', !show);
+        hintEl.classList.toggle('hidden', !show);
+        if (!show) { derivedEl.classList.add('hidden'); warnEl.classList.add('hidden'); return; }
+        const calc = quickBalanceCalc();
+        hintEl.textContent = `洗前餘額 ${fmtMoney(calc.base)}・填一邊，另一邊自動推算`;
+        if (calc.source === 'balance') costEl.value = calc.cost === null ? '' : calc.cost;
+        else balEl.value = calc.after === null ? '' : calc.after;
+        if (calc.invalid) {
+          derivedEl.innerHTML = `<span class="text-amber-300">${calc.invalid === 'balance' ? '洗後餘額' : '花費'}請填 0 以上的金額</span>`;
+          derivedEl.classList.remove('hidden');
+        } else if (calc.over > 0) {
+          derivedEl.innerHTML = `<span class="text-amber-300">洗後餘額比洗前多 ${fmtMoney(calc.over)}，可能有儲值；花費以 $0 計，餘額不會自動增加</span>`;
+          derivedEl.classList.remove('hidden');
+        } else derivedEl.classList.add('hidden');
+        const cost = Number(costEl.value) || 0;
+        if (cost > calc.base) {
+          warnEl.textContent = `⚠️ 注意：本次花費 ${fmtMoney(cost)} 大於儲值卡餘額 ${fmtMoney(calc.base)}，儲存後餘額將歸零或建議先儲值。`;
+          warnEl.classList.remove('hidden');
+        } else warnEl.classList.add('hidden');
+      }
+      function readQuickDurationMin() {
+        const hRaw = document.getElementById('quick-duration-hours').value;
+        const mRaw = document.getElementById('quick-duration-mins').value;
+        if (hRaw === '' && mRaw === '') return null;
+        const h = Number(hRaw || 0);
+        const m = Number(mRaw || 0);
+        if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || m < 0) return -1;
+        const total = h * 60 + m;
+        return total > 0 ? total : null;
+      }
+      function openQuickLog(timerPrefill = null) {
+        window.__quickFromTimer = Boolean(timerPrefill);
+        window.__quickStartTime = timerPrefill?.startTime || '';
+        const defaultVehId = state.activeVehicleId !== 'all' ? state.activeVehicleId : state.vehicles[0]?.id || '';
+        document.getElementById('quick-vehicle').innerHTML = state.vehicles
+          .map((v) => `<option value="${escapeHtml(v.id)}" ${v.id === defaultVehId ? 'selected' : ''}>🚘 ${escapeHtml(v.plate)} · ${escapeHtml(v.model)}</option>`)
+          .join('');
+        document.getElementById('quick-date').value = timerPrefill?.date || todayStr();
+        const lastLog = state.logs.find((l) => !l.isSample && l.venueId);
+        const defaultVenueId = pickDefaultVenueId(lastLog?.venueId);
+        document.getElementById('quick-venue').innerHTML =
+          `<option value="">-- 未指定洗車場地 --</option>` +
+          state.venues.map((v) => {
+            const hasTopUp = venueTopupEnabled(v);
+            return `<option value="${escapeHtml(v.id)}" ${v.id === defaultVenueId ? 'selected' : ''}>${escapeHtml(v.name)} (${v.hasQuickConnect ? '🔗有快接' : '\uE000pressure-sprayer\uE001無快接'}｜${hasTopUp ? `餘額${fmtMoney(v.balance)}` : '無儲值'})</option>`;
+          }).join('');
+        const venue = state.venues.find((v) => v.id === defaultVenueId);
+        const payVal = venue && venueTopupEnabled(venue) ? 'card' : 'cash';
+        document.querySelectorAll('input[name="quick-payment"]').forEach((r) => { r.checked = r.value === payVal; });
+        quickCostSource = 'cost';
+        document.getElementById('quick-cost').value = '';
+        document.getElementById('quick-balance-after').value = '';
+        const dur = timerPrefill?.durationMin ?? null;
+        document.getElementById('quick-duration-hours').value = dur ? Math.floor(dur / 60) : '';
+        document.getElementById('quick-duration-mins').value = dur ? dur % 60 : '';
+        updateQuickVenueUI();
+        showModal('quick-log-modal');
+      }
+      async function submitQuickLog() {
+        const durMin = readQuickDurationMin();
+        if (durMin === -1 || (durMin && durMin > 10080)) { showToast('花費時間請填 0 以上的整數，總計不超過 7 天', 'error'); return; }
+        const balCalc = quickBalanceCalc();
+        if (balCalc?.invalid) { showToast(balCalc.invalid === 'balance' ? '洗後餘額請填 0 以上的金額' : '花費請填 0 以上的金額', 'error'); return; }
+        if (document.getElementById('quick-cost').value !== '' && !(Number(document.getElementById('quick-cost').value) >= 0)) { showToast('花費請填 0 以上的金額', 'error'); return; }
+        const vehicleId = document.getElementById('quick-vehicle').value;
+        const dateVal = document.getElementById('quick-date').value || todayStr();
+        const venueId = document.getElementById('quick-venue').value;
+        const venue = state.venues.find((v) => v.id === venueId);
+        const costVal = Math.max(0, Number(document.getElementById('quick-cost').value) || 0);
+        const paymentMethod = document.querySelector('input[name="quick-payment"]:checked')?.value || 'cash';
+        const warns = [];
+        if (state.logs.some((l) => l.vehicleId === vehicleId && l.date === dateVal)) warns.push(['📅 同日紀錄', '這輛車當天已有紀錄']);
+        if (balCalc?.over > 0) warns.push(['💳 洗後餘額變多', `比洗前多 ${fmtMoney(balCalc.over)}，可能有儲值；花費以 $0 計，餘額不會自動增加，請另行儲值`]);
+        if (paymentMethod === 'card' && costVal > 0 && venue && balCalc && costVal > balCalc.base) warns.push(['💰 餘額不足', `${fmtMoney(balCalc.base)} 扣 ${fmtMoney(costVal)}，會變 0`]);
+        if (paymentMethod === 'card' && !(costVal > 0) && !(balCalc?.over > 0)) warns.push(['💳 花費 $0', '儲值卡不會扣款']);
+        const costTxt = balCalc && balCalc.after !== null
+          ? `${fmtMoney(costVal)}（儲值卡，${balCalc.source === 'balance' ? '依餘額推算，' : ''}洗後餘額 ${fmtMoney(Math.max(0, balCalc.after))}）`
+          : costVal > 0 ? `${fmtMoney(costVal)}（${paymentMethod === 'card' ? '儲值卡' : '現金'}）`
+          : paymentMethod === 'card' ? '費用未填（儲值卡）' : '費用未填';
+        const summaryHtml =
+          bottleDlgRow('🚘 車輛・場地', `${escapeHtml(getVehicleById(vehicleId)?.plate || '未選車輛')}・${escapeHtml(venue ? venue.name : '未指定場地')}`) +
+          bottleDlgRow('📅 日期・費用', `${escapeHtml(dateVal)}・${costTxt}`) +
+          bottleDlgRow('📦 已選耗材', '未選（快速記錄，待補耗材）') +
+          (durMin ? bottleDlgRow('⏳ 耗時', fmtDurMin(durMin)) : '');
+        const rows = paymentMethod === 'card' && venue && balCalc && costVal > 0
+          ? [[`💳 ${escapeHtml(venue.name)}`, `扣款 ${fmtMoney(costVal)}<br>餘額剩 ${fmtMoney(Math.max(0, balCalc.base - costVal))}`]] : [];
+        const ok = await appAsk({
+          title: warns.length ? '⚠️ 再確認一下' : '✅ 確認儲存',
+          extra: summaryHtml + rows.map(([k, v]) => bottleDlgRow(k, v)).join('') + warns.map(([k, v]) => bottleDlgRow(k, v, true)).join(''),
+          note: warns.length ? '要照這樣儲存嗎？' : '',
+          ok: warns.length ? '照樣儲存' : '確定儲存',
+          tone: warns.length ? 'amber' : 'purple',
         });
+        if (!ok) return; // 取消回表單，不扣款、計時保留
+        let appliedCost = 0;
+        if (paymentMethod === 'card' && venue && costVal > 0) {
+          appliedCost = Math.min(Number(venue.balance || 0), costVal);
+          venue.balance = Math.max(0, Number(venue.balance || 0) - costVal);
+        }
+        const startTime = normalizeTimeHM(window.__quickStartTime);
+        let endTime = '';
+        if (startTime && durMin) {
+          const endMin = Number(startTime.slice(0, 2)) * 60 + Number(startTime.slice(3, 5)) + durMin;
+          endTime = endMin < 1440 ? `${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}` : '';
+        }
+        const logPayload = {
+          id: `log-${Date.now()}`,
+          vehicleId, date: dateVal, type: state.washTypes[0] || '日常泡沫洗車', venueId, paymentMethod,
+          cost: costVal, appliedCost, tasks: [], hasCoating: false, coatingAgent: '', careItems: [],
+          recipeIds: [], recipeMult: {}, consumed: [], quick: true, toolsUsed: [], notes: '', rainedAfter: '',
+          startTime, endTime, durationMin: durMin,
+          forecastSnapshot: captureForecastSnapshot(dateVal, venueId, startTime, endTime),
+        };
+        const wd = (state.weather?.days || []).find((x) => x.date === dateVal);
+        if (wd) logPayload.wx = { max: wd.maxTemp, min: wd.minTemp, rainProb: wd.rainProb, rainMm: wd.rainMm };
+        state.logs.unshift(logPayload);
+        saveState(STORAGE_KEYS.LOGS, state.logs);
+        saveState(STORAGE_KEYS.VENUES, state.venues);
+        hideModal('quick-log-modal');
+        if (window.__quickFromTimer) { saveWashTimer(null); window.__quickFromTimer = false; }
+        showToast('快速記錄已儲存');
+        render();
       }
 
       // ==================== 分頁 1：儀表板 ====================
@@ -5559,17 +5861,20 @@ sel.value = v.id;
           ? `${String(new Date(washTimer.startedAt).getHours()).padStart(2, '0')}:${String(new Date(washTimer.startedAt).getMinutes()).padStart(2, '0')}`
           : '';
         const ctaHtml = `
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" id="open-new-log-btn" class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-white bg-purple-500 hover:bg-purple-400 active:scale-[0.99] transition shadow-lg flex items-center justify-center gap-2">
-              <i data-lucide="plus-circle" class="w-5 h-5 stroke-[2.5]"></i>
-              <span>記錄本次洗車</span>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" id="open-new-log-btn" class="w-full py-3 px-2 rounded-2xl font-bold text-sm text-white bg-purple-500 hover:bg-purple-400 active:scale-[0.99] transition shadow-lg flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="plus-circle" class="w-5 h-5 shrink-0 stroke-[2.5]"></i>
+              <span>完整記錄</span>
+            </button>
+            <button type="button" id="open-quick-log-btn" class="w-full py-3 px-2 rounded-2xl font-bold text-sm text-purple-200 bg-purple-500/25 border border-purple-400/40 hover:bg-purple-500/35 active:scale-[0.99] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="zap" class="w-5 h-5 shrink-0"></i>
+              <span>快速記錄</span>
             </button>
             ${washTimer
-              ? `<button type="button" id="wash-timer-finish-btn" aria-label="計時中，結束並記錄" class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-teal-200 bg-teal-400/15 border border-teal-400/40 hover:bg-teal-400/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
-                   <i data-lucide="timer" class="w-5 h-5 shrink-0"></i>
-                   <span id="wash-timer-btn-label" class="tabular-nums whitespace-nowrap">計時中 ${timerElapsedTxt}</span>
+              ? `<button type="button" id="wash-timer-finish-btn" aria-label="計時中，結束並記錄" class="w-full py-3 px-2 rounded-2xl font-bold text-sm text-teal-200 bg-teal-400/15 border border-teal-400/40 hover:bg-teal-400/25 active:scale-[0.99] transition flex items-center justify-center whitespace-nowrap">
+                   <span id="wash-timer-btn-label" class="tabular-nums whitespace-nowrap">${timerElapsedTxt}</span>
                  </button>`
-              : `<button type="button" id="wash-timer-start-btn" class="w-full py-3 px-4 rounded-2xl font-bold text-sm text-teal-200 bg-teal-400/15 border border-teal-400/40 hover:bg-teal-400/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+              : `<button type="button" id="wash-timer-start-btn" class="w-full py-3 px-2 rounded-2xl font-bold text-sm text-teal-200 bg-teal-400/15 border border-teal-400/40 hover:bg-teal-400/25 active:scale-[0.99] transition flex items-center justify-center gap-1.5 whitespace-nowrap">
                    <i data-lucide="play" class="w-5 h-5 shrink-0"></i>
                    <span>開始計時</span>
                  </button>`}
@@ -6105,7 +6410,7 @@ sel.value = v.id;
         } else {
           latestLogCardHtml = `
             <div class="rounded-2xl bg-[#121926] border border-dashed border-slate-700 p-8 text-center text-xs text-slate-400">
-              尚無洗車紀錄，點擊上方「記錄本次洗車」開始記錄。
+              尚無洗車紀錄，點擊上方「完整記錄」或「快速記錄」開始記錄。
             </div>`;
         }
 
@@ -7026,7 +7331,7 @@ function cardChipsHtml(ownerVeh, categoryHtml, rowBHtml) {
         recipeChemNames(r).forEach((n) => {
           const sup = state.supplies.find((x) => x.mode !== 'reusable' && String(x.name).trim().toLowerCase() === n.toLowerCase());
           if (!sup) missing.push(n);
-          else if (Number(sup.stock) <= Number(sup.threshold)) low.push(n);
+          else if (isSupplyLowStock(sup)) low.push(n);
         });
         return { low, missing };
       }
@@ -7385,7 +7690,7 @@ function cardChipsHtml(ownerVeh, categoryHtml, rowBHtml) {
                     : alerts.some((a) => a.type === 'bottle')
 ? { label: `🍼 ${[...new Set((item.bottles || []).flatMap(bottleAlerts))].join('、')}`, cls: 'bg-amber-500/20 text-amber-300 border-amber-400/45', cardBorder: 'border-amber-500/55' }
 : { label: '✅ 庫存充足', cls: 'bg-slate-800 text-slate-300 border-slate-700', cardBorder: 'border-slate-600/60' };
-                  const isLow = Number(item.stock) <= Number(item.threshold);
+                  const isLow = isSupplyLowStock(item);
 
                   return `
                     <article data-card-id="${escapeHtml(item.id)}" class="rounded-2xl bg-[#121926] border ${st.cardBorder} p-4 space-y-2.5 shadow">
@@ -7619,7 +7924,7 @@ ${item.mode !== 'reusable' && (item.unit === 'ml' || item.unit === 'L') ? `<butt
             : '',
           tasks.length ? row('\uE000list-checks\uE001 施作', tasks.join('')) : '',
           recipes.length ? row('🧪 藥水', recipes.join('')) : '',
-          consumed.length || stockWarns.length ? row('\uE000package\uE001 耗材', consumed.join('') + stockWarns.join('')) : '',
+          consumed.length || stockWarns.length || log.quick ? row('\uE000package\uE001 耗材', consumed.join('') + (log.quick ? warnTag('bg-amber-500/15 text-amber-200 border-amber-400/35', '快速記錄，待補耗材') + fixHint('按「編輯」，勾選耗材補填後標記自動清除') : '') + stockWarns.join('')) : '',
           tools.length ? row('🛠️ 工具', tools.join('')) : '',
           log.rainedAfter
             ? row(
@@ -7734,7 +8039,7 @@ ${item.mode !== 'reusable' && (item.unit === 'ml' || item.unit === 'L') ? `<butt
           const emptyInner =
             state.logs.length === 0
               ? `<div class="text-xs text-slate-400">尚無洗車紀錄</div>
-                 <button type="button" data-hist-empty-add class="${emptyBtnCls}">記錄本次洗車</button>`
+                 <button type="button" data-hist-empty-add class="${emptyBtnCls}">完整記錄</button>`
               : `<div class="text-xs text-slate-400">${
                   searching
                     ? `找不到符合「${escapeHtml(state.historySearch.trim())}」的紀錄。`
@@ -8262,7 +8567,7 @@ ${Object.values(typeAgg)
 .join('')}
 </section>`;
 const emptyHtml = `
-          <div class="rounded-2xl bg-[#121926] border border-dashed border-slate-700 p-8 text-center text-xs text-slate-400 space-y-2.5"><div>這段期間沒有洗車紀錄。</div><button type="button" data-empty-add="log" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">記錄本次洗車</button></div>`;
+          <div class="rounded-2xl bg-[#121926] border border-dashed border-slate-700 p-8 text-center text-xs text-slate-400 space-y-2.5"><div>這段期間沒有洗車紀錄。</div><button type="button" data-empty-add="log" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-purple-500/25 text-purple-200 border border-purple-400/40 hover:bg-purple-500/35 transition">完整記錄</button></div>`;
 
         return `
           ${renderHistorySubTabs()}
@@ -8741,13 +9046,14 @@ function updateStickyVars() {
           saveState(BACKUP_SNOOZE_KEY, offsetDateStr(3));
           render();
         });
-        document.getElementById('open-new-log-btn')?.addEventListener('click', () => openLogModal(null));
+        document.getElementById('open-new-log-btn')?.addEventListener('click', () => (loadWashTimer() ? finishWashTimer('full') : openLogModal(null)));
+        document.getElementById('open-quick-log-btn')?.addEventListener('click', () => (loadWashTimer() ? finishWashTimer('quick') : openQuickLog()));
         document.getElementById('draft-hint-btn')?.addEventListener('click', () => openLogModal(null));
         document.getElementById('wash-timer-start-btn')?.addEventListener('click', startWashTimer);
         document.getElementById('wash-timer-pause-btn')?.addEventListener('click', toggleWashTimerPause);
         document.getElementById('wash-timer-cancel-btn')?.addEventListener('click', cancelWashTimer);
-        document.getElementById('wash-timer-finish-btn')?.addEventListener('click', finishWashTimer);
-        document.getElementById('wash-timer-finish-btn2')?.addEventListener('click', finishWashTimer);
+        document.getElementById('wash-timer-finish-btn')?.addEventListener('click', () => finishWashTimer('full'));
+        document.getElementById('wash-timer-finish-btn2')?.addEventListener('click', () => finishWashTimer('full'));
         ensureWashTimerTick();
         document.getElementById('clear-sample-btn')?.addEventListener('click', () => clearSampleData(false));
         document.getElementById('dash-add-vehicle-btn')?.addEventListener('click', () => openGarageModal());
@@ -9558,13 +9864,81 @@ if (b) b.left = Math.min(b.cap, b.left + Number(c.applied || 0));
         el.classList.remove('flex');
       }
 
+      // 花費／洗後餘額兩欄互推（比照耗材用量／剩量）：儲值卡付款時並列，填一邊另一邊依洗前餘額推算，以最後輸入為準
+      let logCostSource = 'cost'; // 'cost'＝花費為準推餘額；'balance'＝洗後餘額為準推花費
+      function logBalanceBase(venue) {
+        let bal = Number.isFinite(Number(venue?.balance)) ? Number(venue.balance) : 0;
+        const editId = document.getElementById('log-edit-id')?.value;
+        const old = editId ? state.logs.find((l) => l.id === editId) : null;
+        // 編輯本筆：洗前餘額含本筆退回（實際扣到的量），與儲存時先還原再扣一致
+        if (old && old.paymentMethod === 'card' && old.venueId === venue?.id && Number(old.cost) > 0)
+          bal += Number(old.appliedCost !== undefined ? old.appliedCost : old.cost) || 0;
+        return bal;
+      }
+      function logBalanceCalc() {
+        const venue = state.venues.find((v) => v.id === document.getElementById('log-venue').value);
+        const payMode = document.querySelector('input[name="log-payment"]:checked')?.value || 'cash';
+        if (!venue || !venueTopupEnabled(venue) || payMode !== 'card') return null;
+        const base = logBalanceBase(venue);
+        const r2 = (n) => Math.round(n * 100) / 100;
+        if (logCostSource === 'balance') {
+          const raw = document.getElementById('log-balance-after').value;
+          if (raw === '') return { base, after: null, cost: null, over: 0, source: 'balance' };
+          const after = Number(raw);
+          if (!Number.isFinite(after) || after < 0) return { base, after: null, cost: null, over: 0, invalid: 'balance', source: 'balance' };
+          return { base, after, cost: r2(Math.max(0, base - after)), over: r2(Math.max(0, after - base)), source: 'balance' };
+        }
+        const raw = document.getElementById('log-cost').value;
+        if (raw === '') return { base, after: null, cost: null, over: 0, source: 'cost' };
+        const cost = Number(raw);
+        if (!Number.isFinite(cost) || cost < 0) return { base, after: null, cost: null, over: 0, invalid: 'cost', source: 'cost' };
+        return { base, after: r2(base - cost), cost, over: 0, source: 'cost' };
+      }
+      function syncLogCostBalanceUI(venue, hasTopUp, payMode) {
+        const grid = document.getElementById('log-cost-grid');
+        const cell = document.getElementById('log-cost-cell');
+        const col = document.getElementById('log-balance-col');
+        const costEl = document.getElementById('log-cost');
+        const balEl = document.getElementById('log-balance-after');
+        const hintEl = document.getElementById('log-balance-hint');
+        const derivedEl = document.getElementById('log-balance-derived');
+        if (!grid || !cell || !col || !costEl || !balEl) return;
+        const show = Boolean(venue && hasTopUp && payMode === 'card');
+        // 現金／無儲值／未選場地：花費單欄原樣（標籤左、輸入右）；儲值卡：兩欄並列、標籤列等高
+        grid.className = show ? 'grid grid-cols-2 gap-2.5 items-start' : 'flex items-center justify-between gap-2';
+        cell.className = show ? 'min-w-0' : 'contents';
+        document.getElementById('log-cost-label').classList.toggle('mb-1', show);
+        costEl.classList.toggle('w-full', show);
+        costEl.classList.toggle('w-28', !show);
+        col.classList.toggle('hidden', !show);
+        hintEl.classList.toggle('hidden', !show);
+        if (!show) { derivedEl.classList.add('hidden'); return; }
+        const calc = logBalanceCalc();
+        const editId = document.getElementById('log-edit-id')?.value;
+        const old = editId ? state.logs.find((l) => l.id === editId) : null;
+        const refundNote = old && old.paymentMethod === 'card' && old.venueId === venue.id && Number(old.cost) > 0 ? '（含本筆退回）' : '';
+        hintEl.textContent = `洗前餘額 ${fmtMoney(calc.base)}${refundNote}・填一邊，另一邊自動推算`;
+        // 只寫另一邊，不動正在輸入的欄位
+        if (calc.source === 'balance') costEl.value = calc.cost === null ? '' : calc.cost;
+        else balEl.value = calc.after === null ? '' : calc.after;
+        if (calc.invalid) {
+          derivedEl.innerHTML = `<span class="text-amber-300">${calc.invalid === 'balance' ? '洗後餘額' : '花費'}請填 0 以上的金額</span>`;
+          derivedEl.classList.remove('hidden');
+        } else if (calc.over > 0) {
+          derivedEl.innerHTML = `<span class="text-amber-300">洗後餘額比洗前多 ${fmtMoney(calc.over)}，可能有儲值；花費以 $0 計，餘額不會自動增加</span>`;
+          derivedEl.classList.remove('hidden');
+        } else {
+          derivedEl.classList.add('hidden');
+        }
+      }
+
       function updateLogVenueAndCardUI() {
         const venueId = document.getElementById('log-venue').value;
         const venue = state.venues.find((v) => v.id === venueId);
         const hintEl = document.getElementById('log-venue-hint');
         const balLabel = document.getElementById('log-card-balance-label');
         const warnEl = document.getElementById('log-card-warning');
-        const cost = Number(document.getElementById('log-cost').value) || 0;
+        let cost = Number(document.getElementById('log-cost').value) || 0;
         const payMode = document.querySelector('input[name="log-payment"]:checked')?.value || 'cash';
         const cardRadio = document.querySelector('input[name="log-payment"][value="card"]');
 
@@ -9573,6 +9947,7 @@ if (b) b.left = Math.min(b.cap, b.left + Number(c.applied || 0));
           balLabel.textContent = '請先選擇場地';
           if (cardRadio) cardRadio.disabled = false;
           warnEl.classList.add('hidden');
+          syncLogCostBalanceUI(null, false, payMode);
           return;
         }
 
@@ -9598,8 +9973,11 @@ if (b) b.left = Math.min(b.cap, b.left + Number(c.applied || 0));
           ? `<div class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px]">🔗 <strong>有快接</strong>（可直接接 PA 壺）｜${topupHintText}</div>`
           : `<div class="px-2.5 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700 text-slate-300 text-[11px]">\uE000pressure-sprayer\uE001 <strong>無快接</strong>（需自備氣壓噴壺）｜${topupHintText}</div>`;
 
-        if (hasTopUp && payMode === 'card' && cost > bal) {
-          warnEl.textContent = `⚠️ 注意：本次花費 ${fmtMoney(cost)} 大於儲值卡餘額 ${fmtMoney(bal)}，儲存後餘額將歸零或建議先儲值。`;
+        syncLogCostBalanceUI(venue, hasTopUp, payMode);
+        cost = Number(document.getElementById('log-cost').value) || 0; // 兩欄互推後花費欄即為準
+        const effBal = payMode === 'card' ? logBalanceBase(venue) : bal; // 編輯時含本筆退回
+        if (hasTopUp && payMode === 'card' && cost > effBal) {
+          warnEl.textContent = `⚠️ 注意：本次花費 ${fmtMoney(cost)} 大於儲值卡餘額 ${fmtMoney(effBal)}，儲存後餘額將歸零或建議先儲值。`;
           warnEl.classList.remove('hidden');
           const costSec = document.getElementById('log-cost')?.closest('section');
           if (costSec && costSec.dataset.collapsible && !costSec.dataset.open) setLogCollapse(costSec, true);
@@ -10419,6 +10797,7 @@ function setLogCare(items) {
           durH: v('log-duration-hours'), durM: v('log-duration-mins'),
           cost: v('log-cost'), notes: v('log-notes'), type: v('log-type'),
           payment: document.querySelector('input[name="log-payment"]:checked')?.value || 'cash',
+          costSource: logCostSource, balanceAfter: v('log-balance-after'),
           rained: document.querySelector('input[name="log-rained"]:checked')?.value || '',
           tasks: [...document.querySelectorAll('#log-tasks-container .task-chip.border-teal-400')].map((c) => c.dataset.task),
           recipeIds: [...document.querySelectorAll('#log-recipes-container .log-recipe-chip.border-teal-400')].map((c) => c.dataset.recChip),
@@ -10464,6 +10843,8 @@ function setLogCare(items) {
         setV('log-duration-hours', str(d.durH)); setV('log-duration-mins', str(d.durM));
         setV('log-cost', str(d.cost)); setV('log-notes', str(d.notes));
         document.querySelectorAll('input[name="log-payment"]').forEach((r) => { r.checked = r.value === (d.payment === 'card' ? 'card' : 'cash'); });
+        logCostSource = d.costSource === 'balance' || d.costMode === 'balance' ? 'balance' : 'cost'; // 舊草稿 costMode 相容
+        setV('log-balance-after', str(d.balanceAfter));
         document.querySelectorAll('input[name="log-rained"]').forEach((r) => { r.checked = r.value === str(d.rained); });
         if (state.washTypes.includes(d.type)) renderLogTypePills(d.type);
         renderLogTaskChips(new Set((Array.isArray(d.tasks) ? d.tasks : []).filter((t) => state.washTasks.includes(t))));
@@ -10512,7 +10893,7 @@ function setLogCare(items) {
         document.getElementById('log-edit-id').value = existing ? existing.id : '';
         document.getElementById('log-modal-title').innerHTML = existing
           ? `<span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></span><span>修改洗車紀錄</span>`
-          : `<span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i></span><span>記錄本次洗車</span>`;
+          : `<span class="shrink-0 inline-flex w-7 h-7 items-center justify-center rounded-lg border bg-teal-400/15 border-teal-400/30 text-teal-300"><i data-lucide="plus-circle" class="w-3.5 h-3.5"></i></span><span>完整記錄</span>`;
         document.getElementById('log-submit-btn').textContent = existing ? '儲存修改' : '儲存洗車紀錄';
 
         document.getElementById('log-new-type-box').classList.add('hidden');
@@ -10578,6 +10959,8 @@ keepDeletedVehicleOption('log-vehicle', existing?.vehicleId);
         document.querySelectorAll('input[name="log-payment"]').forEach((r) => {
           r.checked = r.value === payVal;
         });
+        logCostSource = 'cost';
+        document.getElementById('log-balance-after').value = '';
         updateLogVenueAndCardUI();
 
         const rainedVal = existing?.rainedAfter || '';
@@ -11142,6 +11525,8 @@ refresh();
         }
         const pay = last.paymentMethod || 'cash';
         document.querySelectorAll('input[name="log-payment"]').forEach((r) => (r.checked = r.value === pay));
+        logCostSource = 'cost';
+        document.getElementById('log-balance-after').value = '';
         document.getElementById('log-cost').value = last.cost || '';
         updateLogVenueAndCardUI();
         setLogCare(careItemsOf(last));
@@ -12108,7 +12493,7 @@ keepDeletedVehicleOption('supply-vehicle', supOwnerId);
         const sup = state.supplies.find((s) => s.id === supplyId);
         if (!sup) return;
         document.getElementById('restock-id').value = sup.id;
-                const low = Number(sup.stock) <= Number(sup.threshold);
+                const low = isSupplyLowStock(sup);
 const cell = (t, v, c, id) => `<div class="rounded-xl bg-[#090d16] border border-slate-800 p-2.5"><div class="text-[11px] text-slate-400">${t}</div><div ${id ? `id="${id}"` : ''} class="text-sm font-bold ${c}">${v}</div></div>`;
 document.getElementById('restock-current-info').innerHTML = `<div><span class="px-2.5 py-1 rounded-full text-xs font-bold border ${low ? 'bg-amber-500/20 text-amber-200 border-amber-400/45' : 'bg-slate-800 text-slate-300 border-slate-700'}">${low ? '⚠️ 需要補貨' : '✅ 庫存充足'}</span></div>
 <div class="grid grid-cols-3 gap-2">${cell('目前庫存', `${fmtQty(sup.stock, sup.unit)} ${escapeHtml(sup.unit)}`, low ? 'text-amber-300' : 'text-slate-200')}${cell('警戒量', `${fmtQty(sup.threshold, sup.unit)} ${escapeHtml(sup.unit)}`, 'text-slate-200')}${cell('補貨後', '', 'text-teal-300', 'restock-after')}</div>${bottleLinesHtml(sup)}`;
@@ -12300,7 +12685,7 @@ keepDeletedVehicleOption('tool-vehicle', toolOwnerId);
         // 深拷貝未匯入的集合：遷移邏輯只動暫存，使用者取消匯入時現有資料完全不受影響
         [...OBJECT_KEYS, ...STRING_KEYS, 'schedules'].forEach((k) => { next[k] = JSON.parse(JSON.stringify(state[k] ?? [])); });
         if (present.has('vehicles') && data.vehicles.length > 0) next.vehicles = dedupeById(data.vehicles);
-        if (present.has('logs')) next.logs = dedupeById(data.logs).map((l) => ({ ...l, startTime: normalizeTimeHM(l.startTime), endTime: normalizeTimeHM(l.endTime), durationMin: normalizeDurationMin(l.durationMin) ?? logDurMin(normalizeTimeHM(l.startTime), normalizeTimeHM(l.endTime)), forecastSnapshot: normalizeForecastSnapshot(l.forecastSnapshot) })); // 舊備份缺欄位預設 null，耗時以開始／結束推算
+        if (present.has('logs')) next.logs = dedupeById(data.logs).map((l) => ({ ...l, quick: l.quick === true, startTime: normalizeTimeHM(l.startTime), endTime: normalizeTimeHM(l.endTime), durationMin: normalizeDurationMin(l.durationMin) ?? logDurMin(normalizeTimeHM(l.startTime), normalizeTimeHM(l.endTime)), forecastSnapshot: normalizeForecastSnapshot(l.forecastSnapshot) })); // 舊備份缺欄位預設 null，耗時以開始／結束推算
         if (present.has('venues')) next.venues = dedupeById(data.venues).map((v) => ({ ...v, lat: normCoord(v.lat, 90), lon: normCoord(v.lon, 180) }));
         if (present.has('recipes')) next.recipes = dedupeById(data.recipes);
         if (present.has('supplies')) next.supplies = dedupeById(data.supplies).map((sup) => ({ ...sup, unitCost: normUnitCost(sup.unitCost), bottles: Array.isArray(sup.bottles) ? sup.bottles.filter((b) => b && typeof b === 'object' && !Array.isArray(b)).map((b) => ({ ...b, sprayType: normSprayType(b.sprayType), bottleState: normBottleState(b.bottleState) })) : [] }));
@@ -13473,12 +13858,21 @@ setCatIcon(iconKind, newName, carried);
           showToast('草稿已捨棄');
         });
         document.getElementById('log-venue').addEventListener('change', updateLogVenueAndCardUI);
-        document.getElementById('log-cost').addEventListener('input', updateLogVenueAndCardUI);
+        document.getElementById('quick-venue').addEventListener('change', updateQuickVenueUI);
+        document.getElementById('quick-cost').addEventListener('input', () => { quickCostSource = 'cost'; updateQuickVenueUI(); });
+        document.getElementById('quick-balance-after').addEventListener('input', () => { quickCostSource = 'balance'; updateQuickVenueUI(); });
+        document.querySelectorAll('input[name="quick-payment"]').forEach((r) => r.addEventListener('change', updateQuickVenueUI));
+        document.getElementById('quick-log-form').addEventListener('submit', (e) => { e.preventDefault(); submitQuickLog(); });
+        document.getElementById('log-cost').addEventListener('input', () => { logCostSource = 'cost'; updateLogVenueAndCardUI(); });
         document.getElementById('log-cost').addEventListener('input', updateLogCollapseSummaries);
         document.querySelectorAll('input[name="log-payment"]').forEach((r) => r.addEventListener('change', updateLogCollapseSummaries));
         document.querySelectorAll('input[name="log-payment"]').forEach((r) =>
           r.addEventListener('change', updateLogVenueAndCardUI)
         );
+        document.getElementById('log-balance-after').addEventListener('input', () => {
+          logCostSource = 'balance';
+          updateLogVenueAndCardUI(); updateLogCollapseSummaries();
+        });
         document.getElementById('log-date').addEventListener('change', () => setTimeout(() => {
           if (!document.getElementById('log-edit-id').value) updateLogScheduleSync(false);
         }, 0));
@@ -13691,6 +14085,10 @@ setCatIcon(iconKind, newName, carried);
             }
           }
 
+          if (logBalanceCalc()?.invalid) {
+            showToast(logBalanceCalc().invalid === 'balance' ? '洗後餘額請填 0 以上的金額' : '花費請填 0 以上的金額', 'error');
+            return;
+          }
           const badLeft = [...document.querySelectorAll('.log-sup-chk:checked')].find((c) => bottleLeftError(c.dataset.supId));
           if (badLeft) {
           updateLogSupplyWarnings();
@@ -13767,7 +14165,10 @@ setCatIcon(iconKind, newName, carried);
             if (state.logs.some((l) => l.vehicleId === vId && l.date === dVal && (!oldLog || l.id !== oldLog.id))) {
               warns.push(['📅 同日紀錄', '這輛車當天已有紀錄']);
             }
-            if (payV === 'card' && !(costN > 0)) warns.push(['💳 花費 $0', '儲值卡不會扣款']);
+            const balCalc = logBalanceCalc();
+            if (balCalc?.over > 0)
+              warns.push(['💳 洗後餘額變多', `比洗前多 ${fmtMoney(balCalc.over)}，可能有儲值；花費以 $0 計，餘額不會自動增加，請另行儲值`]);
+            if (payV === 'card' && !(costN > 0) && !(balCalc?.over > 0)) warns.push(['💳 花費 $0', '儲值卡不會扣款']);
             overLimit.forEach((n) => warns.push([`📦 ${escapeHtml(n)}`, '上限／期限已到']));
             updateLogSupplyWarnings();
             document.querySelectorAll('.log-sup-chk:checked').forEach((c) => {
@@ -13796,7 +14197,14 @@ setCatIcon(iconKind, newName, carried);
               // 每次儲存都跳摘要：車輛・場地／日期・費用／已選耗材／耗時，扣款與警告併入同一框
               const vehPlate = getVehicleById(vId)?.plate || '未選車輛';
               const venueName = venue ? venue.name : '未指定場地';
-              const costTxt = costN > 0 ? `${fmtMoney(costN)}（${payV === 'card' ? '儲值卡' : '現金'}）` : payV === 'card' ? '費用未填（儲值卡）' : '費用未填';
+              const costTxt =
+                balCalc && balCalc.after !== null
+                  ? `${fmtMoney(costN)}（儲值卡，${balCalc.source === 'balance' ? '依餘額推算，' : ''}洗後餘額 ${fmtMoney(Math.max(0, balCalc.after))}）`
+                  : costN > 0
+                  ? `${fmtMoney(costN)}（${payV === 'card' ? '儲值卡' : '現金'}）`
+                  : payV === 'card'
+                  ? '費用未填（儲值卡）'
+                  : '費用未填';
               const supCount = [...document.querySelectorAll('.log-sup-chk:checked')].filter((c) => Number(document.querySelector(`[data-sup-amt="${c.dataset.supId}"]`)?.value) > 0).length;
               const durMin = readLogDurationMin() ?? logDurMin(document.getElementById('log-start-time').value, document.getElementById('log-end-time').value);
               const summaryHtml =
@@ -13967,6 +14375,7 @@ bottle.left -= appliedAmt;
             recipeIds,
             recipeMult: Object.fromEntries(recipeIds.filter((id) => Number((window.__logRecipeMult || {})[id]) > 1).map((id) => [id, Number(window.__logRecipeMult[id])])),
             consumed,
+            quick: Boolean(oldLog?.quick && consumed.length === 0), // 編輯補耗材後清除快速標記
             toolsUsed,
             notes: notesVal,
             rainedAfter: document.querySelector('input[name="log-rained"]:checked')?.value || '',
